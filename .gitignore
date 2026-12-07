@@ -1,0 +1,12 @@
+node_modules/
+ParaBox.html
+*.log
+.DS_Store
+Thumbs.db
+.work/
+ParaBox-GitHub/
+*.zip
+*.step
+*.stl
+!examples/ParaBox-150x150.step
+!examples/ParaBox-150x150-STL.zip
