@@ -2,11 +2,13 @@
 
 Abre el sitio web o ejecuta `index.html` sin conexión. Elige el idioma en la parte superior. El navegador recuerda la elección si dispone de almacenamiento local. Guarda tus ajustes en JSON antes de cerrar la pestaña.
 
-**Restablecer** recupera el maletín con un interior de **150 × 150 mm**. La base tiene **40 mm** de profundidad y la tapa **20 mm**, lo que da **60 mm** de altura interior al cerrar. Las 22 piezas incluyen dos cierres, un asa delantera, ocho pasadores y ocho seguros en R. Las dos bisagras están integradas en las carcasas. **Modelo original sin accesorios** recupera la versión anterior de 120 × 70 mm.
+**Restablecer** recupera el maletín con un interior de **200 × 150 mm**. La base tiene **60 mm** de profundidad y la tapa **20 mm**, lo que da **80 mm** de altura interior al cerrar. Las 22 piezas incluyen dos cierres, un asa delantera, ocho pasadores y ocho seguros en R. Las dos bisagras están integradas en las carcasas. **Modelo original sin accesorios** recupera la versión anterior de 120 × 70 mm.
 
-![Medidas interiores del modelo inicial en milímetros](ParaBox-150x150.svg)
+El ajuste del espacio para los dedos añade **18 mm** a la longitud que determinan los soportes y los brazos. Con el asa inicial extendida a 0°, la abertura mide **85 mm** de ancho. En el centro quedan **57,8 mm** entre la pared y el borde interior del asa.
 
-Con el asa delantera extendida a 0°, el tamaño total es de 158,52 × 262,76 × 64,8 mm. Las piezas se imprimen por separado.
+![Medidas interiores del modelo inicial en milímetros](ParaBox-200x150.svg)
+
+Con el asa delantera extendida a 0°, el tamaño total es de 208,52 × 235,46 × 84,8 mm. Las piezas se imprimen por separado.
 
 ## Medidas y junta
 

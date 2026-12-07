@@ -13,7 +13,7 @@ module.exports=function render(markdown){
  const sections=markdown.trim().split(/\n\s*\n/);
  return sections.map(block=>{
   const lines=block.split('\n');
-  const drawing=block.match(/^!\[([^\]]+)\]\(ParaBox-150x150\.svg\)$/);
+  const drawing=block.match(/^!\[([^\]]+)\]\(ParaBox-200x150\.svg\)$/);
   if(drawing)return '<img class="guideDrawing" alt="'+escape(drawing[1])+'">';
   if(/^# /.test(block))return '<h2>'+inline(block.slice(2))+'</h2>';
   if(/^## /.test(block))return '<h3>'+inline(block.slice(3))+'</h3>';

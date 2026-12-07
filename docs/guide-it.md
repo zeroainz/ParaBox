@@ -1,10 +1,12 @@
 # ParaBox · Scatola con maniglia e perni
 
-Apri **index.html** (oppure la copia **ParaBox.html**) in Chrome, Edge o Firefox. Funziona offline. Seleziona **Italiano** in alto a destra. Al primo accesso la lingua è inglese. Il browser ricorda la scelta quando la memoria locale è disponibile. Salva le quote in JSON prima di chiudere la scheda. La configurazione iniziale ha il vano da **150 × 150 × 60 mm** (40 mm di profondità nel fondo e 20 mm nel coperchio), due clip, due cerniere, maniglia frontale, otto perni e otto fermi a R. Il pulsante **Modello originale senza accessori** richiama la versione storica da 120 × 70 mm. **Ripristina** riapre l’esempio con tutti gli accessori.
+Apri **index.html** (oppure la copia **ParaBox.html**) in Chrome, Edge o Firefox. Funziona offline. Seleziona **Italiano** in alto a destra. Al primo accesso la lingua è inglese. Il browser ricorda la scelta quando la memoria locale è disponibile. Salva le quote in JSON prima di chiudere la scheda. La configurazione iniziale ha il vano da **200 × 150 × 80 mm** (60 mm di profondità nel fondo e 20 mm nel coperchio), due clip, due cerniere, maniglia frontale, otto perni e otto fermi a R. Il pulsante **Modello originale senza accessori** richiama la versione storica da 120 × 70 mm. **Ripristina** riapre l’esempio con tutti gli accessori.
 
-![Quote interne del modello iniziale in millimetri](ParaBox-150x150.svg)
+Il parametro **Spazio dita** aggiunge **18 mm** alla lunghezza determinata da supporti e bracci. Con la maniglia iniziale distesa a 0°, l’apertura è larga **85 mm**. Al centro, tra la parete e il bordo interno della presa, restano **57,8 mm**.
 
-Con la maniglia frontale distesa a 0°, l’ingombro totale è 158,52 × 262,76 × 64,8 mm. I pezzi si stampano separatamente.
+![Quote interne del modello iniziale in millimetri](ParaBox-200x150.svg)
+
+Con la maniglia frontale distesa a 0°, l’ingombro totale è 208,52 × 235,46 × 84,8 mm. I pezzi si stampano separatamente.
 
 ## Quote e anteprima
 

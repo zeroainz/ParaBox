@@ -2,15 +2,17 @@
 
 Design a hinged, 3D-printable case in your browser. Set the usable space, choose the latches and handle, then download a CAD assembly or a set of parts ready for your slicer.
 
-![The same ParaBox case assembled and exploded, showing the lid, gasket, folding handle, latches and retaining clips](docs/parabox.png)
+![ParaBox with a 200 × 150 mm interior and a 60 mm deep base. The assembled case stands beside an exploded view of the lid, gasket, handle, latches, pins and retainers.](docs/parabox.png)
 
 **[Run locally](#run-parabox)** · [User guides](#user-guides) · [Publish on GitHub Pages](#publish-on-github-pages) · [Model credits and license](MODEL-LICENSE.md)
 
 ## Starting design
 
-The base has **150 × 150 mm** of nominal internal space and **40 mm** of depth. The lid adds **20 mm**. With the front handle extended at 0°, the assembly measures 158.52 × 262.76 × 64.8 mm overall. Parts print separately.
+The base has **200 × 150 mm** of nominal internal space and **60 mm** of depth. The lid adds **20 mm**. With the handle extended at 0°, the assembly measures 208.52 × 235.46 × 84.8 mm overall. Parts print separately.
 
-[Dimensioned section](docs/ParaBox-150x150.svg) · [Editable settings](examples/ParaBox-150x150.json) · [STEP assembly](examples/ParaBox-150x150.step) · [Printable STL set](examples/ParaBox-150x150-STL.zip)
+**Finger clearance** adds **18 mm** to the length set by the mounts and arms. With the default handle extended at 0°, the opening is **85 mm** wide. At the centre, the gap from the wall to the inside of the grip is **57.8 mm**.
+
+[Dimensioned section](docs/ParaBox-200x150.svg) · [Editable settings](examples/ParaBox-200x150.json) · [STEP assembly](examples/ParaBox-200x150.step) · [Printable STL set](examples/ParaBox-200x150-STL.zip)
 
 ## User guides
 
@@ -28,14 +30,14 @@ Choose **English**, **Italiano**, **Русский**, **Deutsch**, **Français**
 
 ## Design your first case
 
-1. Choose **Internal** and enter the length along the latches, the front-to-back width and the two heights. The default cavity is **150 × 150 × 60 mm**, including **40 mm** in the base and 20 mm in the lid. Allow space for rounded corners.
+1. Choose **Internal** and enter the length along the latches, the front-to-back width and the two heights. The default cavity is **200 × 150 × 80 mm**, including **60 mm** in the base and 20 mm in the lid. Allow space for rounded corners.
 2. Set front latch and rear hinge counts independently. The shells, mounting points and gasket update together. Invalid dimensions disable export and leave the last valid preview visible.
 3. Pick a folding handle on the front, either side or the lid, or omit it. Adjust its angle, opening, finger clearance, mounts and holes. Zero spacing or axis height selects automatic placement.
 4. Choose printed pins and optional R-clips, or supply your own hardware. Inspect a joint in close-up and print a test pair before making the full set.
 5. Check **Final dimensions**. The external input includes latches and hinges. The overall result also includes the handle at its selected angle and generated hardware.
 6. Choose **Export**. Use **Save settings** to keep a fully editable copy.
 
-**Reset** restores the 150 × 150 mm case with the front handle, two latches, two hinges, eight pins and eight retainers. **Original case without accessories** opens the original 120 × 70 mm design.
+**Reset** restores the 200 × 150 mm case with the front handle, two latches, two hinges, eight pins and eight retainers. **Original case without accessories** opens the original 120 × 70 mm design.
 
 To start with a larger case, append `?l=220&w=180&h=80&t=20&n=2&m=2` to the app URL. This sets the two internal spans, base and lid heights, latch count and hinge count. Use JSON to exchange all other settings.
 

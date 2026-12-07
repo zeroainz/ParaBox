@@ -8,10 +8,10 @@ const renderGuide=require('./guides.cjs');
 const guides=Object.fromEntries(Object.keys(messages).map(code=>{
  const md=read('../docs/guide-'+code+'.md');
  const dimensions=md.replaceAll('мм','mm');
- if(!dimensions.includes('150 × 150')||!dimensions.includes('40 mm')||!dimensions.includes('20 mm'))throw Error('Check guide dimensions: '+code);
+ if(!dimensions.includes('200 × 150')||!['60 mm','80 mm','18 mm'].every(v=>dimensions.includes(v))||!dimensions.includes('20 mm'))throw Error('Check guide dimensions: '+code);
  return [code,renderGuide(md)];
 }));
-const drawing='data:image/svg+xml;base64,'+Buffer.from(read('../docs/ParaBox-150x150.svg')).toString('base64');
+const drawing='data:image/svg+xml;base64,'+Buffer.from(read('../docs/ParaBox-200x150.svg')).toString('base64');
 const scripts=['const guideDrawing='+JSON.stringify(drawing)+';','const guides='+JSON.stringify(guides).replaceAll('<','\\u003c')+';','const messages='+JSON.stringify(messages).replaceAll('<','\\u003c')+';',
  ...['i18n','template','model','handle','pins','step','mesh','view','app'].map(s=>read(s+'.js'))].join('\n');
 const html=page.replace('/*SCRIPTS*/',()=>scripts);

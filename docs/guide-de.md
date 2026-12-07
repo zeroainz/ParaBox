@@ -2,11 +2,13 @@
 
 Öffne die Website oder starte `index.html` offline im Browser. Die Sprache wählst du oben im Fenster. Der Browser merkt sie sich, wenn lokaler Speicher verfügbar ist. Speichere deine Maße vor dem Schließen als JSON.
 
-**Zurücksetzen** öffnet den Koffer mit **150 × 150 mm** Innenfläche. Das Unterteil ist innen **40 mm** tief, der Deckel **20 mm**. Zusammen ergeben sich **60 mm** Innenhöhe. Die 22 Teile umfassen zwei Verschlüsse, einen Frontgriff, acht Bolzen und acht Federstecker. Die beiden Scharniere sind in die Schalen integriert. **Original ohne Zubehör** lädt die frühere Ausführung mit 120 × 70 mm.
+**Zurücksetzen** öffnet den Koffer mit **200 × 150 mm** Innenfläche. Das Unterteil ist innen **60 mm** tief, der Deckel **20 mm**. Zusammen ergeben sich **80 mm** Innenhöhe. Die 22 Teile umfassen zwei Verschlüsse, einen Frontgriff, acht Bolzen und acht Federstecker. Die beiden Scharniere sind in die Schalen integriert. **Original ohne Zubehör** lädt die frühere Ausführung mit 120 × 70 mm.
 
-![Innenmaße der Startkonfiguration in Millimetern](ParaBox-150x150.svg)
+Zu der durch Halterungen und Griffarme vorgegebenen Länge kommen in der Grundeinstellung **18 mm** für die Finger hinzu. Bei 0° ist die Grifföffnung **85 mm** breit. In der Mitte beträgt der Abstand von der Kofferwand bis zur Innenkante des Griffs **57,8 mm**.
 
-Mit ausgeklapptem Frontgriff bei 0° beträgt das Gesamtmaß 158,52 × 262,76 × 64,8 mm. Die Teile werden einzeln gedruckt.
+![Innenmaße der Startkonfiguration in Millimetern](ParaBox-200x150.svg)
+
+Mit ausgeklapptem Frontgriff bei 0° beträgt das Gesamtmaß 208,52 × 235,46 × 84,8 mm. Die Teile werden einzeln gedruckt.
 
 ## Maße und Dichtung
 

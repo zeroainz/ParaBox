@@ -2,11 +2,13 @@
 
 Open the website or double-click `index.html` offline. Choose your language in the header. The browser remembers it when local storage is available. Save your design as JSON before closing the tab.
 
-**Reset** opens the case with a **150 × 150 mm** interior, **40 mm** in the base and **20 mm** in the lid. The closed interior is **60 mm** high. The default set has 22 pieces, including two latches, two hinges built into the shells, a front handle, eight pins and eight R-clips. **Original case without accessories** recalls the earlier 120 × 70 mm design.
+**Reset** opens the case with a **200 × 150 mm** interior, **60 mm** in the base and **20 mm** in the lid. The closed interior is **80 mm** high. The default set has 22 pieces, including two latches, two hinges built into the shells, a front handle, eight pins and eight R-clips. **Original case without accessories** recalls the earlier 120 × 70 mm design.
 
-![Internal dimensions of the default case in millimetres](ParaBox-150x150.svg)
+**Finger clearance** adds **18 mm** to the length set by the mounts and arms. With the default handle extended at 0°, the opening is **85 mm** wide. At the centre, the gap from the wall to the inside of the grip is **57.8 mm**.
 
-With the front handle extended at 0°, the complete assembly measures 158.52 × 262.76 × 64.8 mm. Each part prints separately.
+![Internal dimensions of the default case in millimetres](ParaBox-200x150.svg)
+
+With the front handle extended at 0°, the complete assembly measures 208.52 × 235.46 × 84.8 mm. Each part prints separately.
 
 ## Dimensions and gasket
 

@@ -14,7 +14,8 @@ assert.throws(()=>build({...defaults,pins:true,wire:2}));
 assert.throws(()=>build({...defaults,n:4}));
 assert.throws(()=>build({...defaults,m:1.5}));
 assert.throws(()=>build({...defaults,t:10}));
-assert.deepEqual([initial.l,initial.w,initial.h,initial.t],[150,150,40,20]);
+assert.deepEqual([initial.l,initial.w,initial.h,initial.t],[200,150,60,20]);
+assert.equal(initial.reach,18);
 assert.equal(build(initial).length,22);
 for(const p of cases){
  const bodies=build(p),pins=p.pins?p.m+2*p.n+(['front','left','right'].includes(p.mount)?2:0):0;

@@ -4,7 +4,7 @@ const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],neg=v=>mul(v,-1);
 const at3=(o,u,a,v,b,w=Z,c=0)=>add(o,add(mul(u,a),add(mul(v,b),mul(w,c))));
 const options={mount:'none',pitch:0,axisHeight:0,grip:85,reach:32,arm:10,thick:10,bar:14,lug:6,play:.4,bore:3.4,pilot:2.6,tilt:0,pins:false,clearance:.25,wire:1,head:5.4,capH:2,slack:.45,keepers:true,keeperFit:.20,keeperSpring:.85,keeperHook:.50,keeperPull:6};
 // Keep the original STEP dimensions separate from the startup and Reset preset.
-const initial={...defaults,...options,l:150,w:150,h:40,t:20,mount:'front',pins:true};
+const initial={...defaults,...options,l:200,w:150,h:60,t:20,mount:'front',reach:18,pins:true};
 function limits(v,a,b,label){if(!Number.isFinite(v)||v<a-1e-7||v>b+1e-7)throw Error(tr(label)+' · '+fmt(a)+' – '+fmt(b))}
 function polygonNormal(v){return unit(v.reduce((s,p,i)=>add(s,cross(sub(p,v[0]),sub(v[(i+1)%v.length],v[0]))),[0,0,0]))}
 function orient(v,n){return dot(polygonNormal(v),n)>0?v:v.slice().reverse()}

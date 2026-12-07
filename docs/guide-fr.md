@@ -2,11 +2,13 @@
 
 Ouvrez le site ou lancez `index.html` hors ligne. Choisissez la langue en haut de la fenêtre. Le navigateur la mémorise si le stockage local est disponible. Enregistrez vos réglages en JSON avant de fermer l’onglet.
 
-**Réinitialiser** rétablit une mallette de **150 × 150 mm** à l’intérieur. La profondeur du fond est de **40 mm** et celle du couvercle de **20 mm**, soit **60 mm** de hauteur intérieure une fois la mallette fermée. Les 22 pièces comprennent deux loquets, une poignée avant, huit axes et huit goupilles bêta. Les deux charnières sont intégrées aux coques. **Modèle d’origine sans accessoires** rappelle la version de 120 × 70 mm.
+**Réinitialiser** rétablit une mallette de **200 × 150 mm** à l’intérieur. La profondeur du fond est de **60 mm** et celle du couvercle de **20 mm**, soit **80 mm** de hauteur intérieure une fois la mallette fermée. Les 22 pièces comprennent deux loquets, une poignée avant, huit axes et huit goupilles bêta. Les deux charnières sont intégrées aux coques. **Modèle d’origine sans accessoires** rappelle la version de 120 × 70 mm.
 
-![Cotes intérieures du modèle par défaut en millimètres](ParaBox-150x150.svg)
+Le réglage du dégagement des doigts ajoute **18 mm** à la longueur déterminée par les supports et les bras. Avec la poignée initiale déployée à 0°, l’ouverture mesure **85 mm** de large. Au centre, la distance entre la paroi et le bord intérieur de la poignée est de **57,8 mm**.
 
-Avec la poignée avant déployée à 0°, l’encombrement total est de 158,52 × 262,76 × 64,8 mm. Les pièces s’impriment séparément.
+![Cotes intérieures du modèle par défaut en millimètres](ParaBox-200x150.svg)
+
+Avec la poignée avant déployée à 0°, l’encombrement total est de 208,52 × 235,46 × 84,8 mm. Les pièces s’impriment séparément.
 
 ## Cotes et joint
 

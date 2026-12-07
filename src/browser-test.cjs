@@ -22,9 +22,9 @@ const messages=require('./dictionaries.cjs'),html=path.resolve(__dirname,'../ind
   assert.equal(await page.inputValue('#language'),'en');
   assert.match(await page.textContent('#status'),/22/);
   const sizes=()=>page.evaluate(()=>['l','w','h','t'].map(k=>document.getElementById(k).valueAsNumber));
-  assert.deepEqual(await sizes(),[150,150,40,20]);
+  assert.deepEqual(await sizes(),[200,150,60,20]);assert.equal(await page.inputValue('#reach'),'18');
   await page.click('#original');assert.deepEqual(await sizes(),[120,70,30,20]);
-  await page.click('#reset');assert.deepEqual(await sizes(),[150,150,40,20]);
+  await page.click('#reset');assert.deepEqual(await sizes(),[200,150,60,20]);assert.equal(await page.inputValue('#reach'),'18');
   await shot('desktop');
   await page.click('[data-mode=explode]');await shot('exploded');
   await page.click('[data-mode=closed]');await settle();
@@ -51,7 +51,7 @@ const messages=require('./dictionaries.cjs'),html=path.resolve(__dirname,'../ind
    assert.equal(await page.textContent('h1'),dict.heading);
    await page.click('#guideButton');
    assert.equal(await page.textContent('#guideTitle'),dict.guide);
-   assert.match(await page.textContent('#guideContent'),/150 × 150/);
+   assert.match(await page.textContent('#guideContent'),/200 × 150/);
    assert.equal(await page.locator('#guideContent tbody tr').count(),3);
    await page.locator('.guideDrawing').evaluate(img=>img.decode());
    assert((await page.locator('#guideContent h3').count())>=6);
