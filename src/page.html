@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Design a printable case with a custom lid, gasket, hinges, latches, handle and pins. Export STEP and STL directly in your browser."><title>ParaBox · 3D configurator</title>
+<style>
+*{box-sizing:border-box} :root{font:15px "Segoe UI",Arial,sans-serif;color:#172e3a;--line:#dce4e8;--green:#087565;--muted:#5b6e79;--paper:#fff}body{margin:0;background:#f5f8fa}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button,select,.file{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);border-radius:9px;background:white;font-weight:600;font-size:14px;padding:10px 14px;min-height:40px}button:hover,select:hover,.file:hover{background:#f0f6f6;border-color:#afc2c8}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,.file:focus-within{outline:3px solid #63b9aa;outline-offset:2px}svg{width:19px;height:19px;flex:none;vertical-align:middle}.primary{background:var(--green);color:white;border-color:var(--green)}.primary:hover{background:#055c50}header{height:73px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 26px;gap:12px}header strong{font-size:25px;letter-spacing:-1.2px}header .logo{width:37px;height:37px}header>span{color:var(--muted);border-left:1px solid var(--line);padding:3px 0 3px 20px;margin-left:9px;font-size:14px}.push{margin-left:auto}main{display:grid;grid-template-columns:332px 1fr;height:calc(100dvh - 73px)}aside{background:white;border-right:1px solid var(--line);padding:26px 24px;overflow:auto}h1,h2,h3,p{margin:0}h1{font-size:23px;letter-spacing:-.65px}h2{font-size:16px;letter-spacing:-.2px}p,small{color:var(--muted);line-height:1.48}p{font-size:13px;margin-top:7px}small{font-size:12px}section{padding:22px 0;border-bottom:1px solid var(--line)}section:first-of-type{padding-top:20px}.label{display:flex;align-items:center;gap:8px;margin-bottom:13px}.label svg{color:var(--green)}.field,.stat{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;margin:10px 0}.field:last-child,.stat:last-child{margin-bottom:0}.number,.count{width:124px;height:40px;display:flex;align-items:center;border:1px solid #cdd9de;border-radius:8px;overflow:hidden;background:white}.number:focus-within,.count:focus-within{border-color:#238974;box-shadow:0 0 0 2px #d4eee7}.number span{font-size:13px;color:#60747e;padding-right:11px}input[type=number]{appearance:textfield;-moz-appearance:textfield;border:0;background:none;width:100%;min-width:0;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right;padding:8px 10px;outline:none}input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{appearance:none}.count input{text-align:center;padding:0}.count button{padding:0;width:37px;flex:none;border:0;border-radius:0;font-size:19px;font-weight:400}.count button:first-child{border-right:1px solid var(--line)}.count button:last-child{border-left:1px solid var(--line)}.stat{font-size:13px;color:var(--muted)}.stat b{font-weight:600;color:#213b48;font-variant-numeric:tabular-nums}aside footer{display:flex;gap:9px;padding-top:19px}aside footer>*{flex:1;font-size:13px;padding:8px;cursor:pointer}.file input{position:absolute;opacity:0;width:1px;height:1px}#error{color:#973c20;background:#fff1e9;padding:11px;border-radius:7px}#error:empty{display:none}
+.stage{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;background:radial-gradient(circle,#bfcbd37a .8px,transparent 1px) 0 0/22px 22px,radial-gradient(ellipse at 48% 40%,#fafcfd,#e9eff3)}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 24px 0;z-index:1}.group,.parts{display:flex;gap:3px;background:#fff;border:1px solid #d7e0e5;border-radius:12px;padding:4px;box-shadow:0 2px 6px #1c405109}.group button,.parts button{border:0;min-height:35px;padding:7px 13px}.group button[aria-pressed=true]{background:#183844;color:white}.top select{height:43px;font-size:13px}.scene{position:relative;flex:1;min-height:0}canvas{width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.tools{position:absolute;right:24px;top:20px;display:grid;gap:5px}.tools button,.icon{width:40px;padding:0}.bottom{display:flex;align-items:center;justify-content:center;padding:0 20px 18px;gap:16px}.parts{flex-wrap:wrap;justify-content:center}.parts button{font-size:13px}.parts button[aria-pressed=false]{opacity:.48;text-decoration:line-through}.dot{height:11px;width:11px;display:inline-block;border-radius:3px;background:var(--c);border:1px solid #0001}.status{display:flex;align-items:center;gap:8px;padding:12px 24px;background:#ffffffd9;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}#led{height:8px;width:8px;background:#15977b;border-radius:50%}#axis{position:absolute;left:20px;bottom:10px;width:76px;height:76px;font:600 12px "Segoe UI";pointer-events:none}#scale{position:absolute;right:25px;bottom:22px;text-align:center;border-bottom:1px solid #60737e;font-size:11px;color:#526974;white-space:nowrap;padding-bottom:4px;pointer-events:none}#scale:before,#scale:after{content:"";position:absolute;bottom:0;height:5px;width:1px;background:#60737e}#scale:before{left:0}#scale:after{right:0}dialog{color:inherit;border:none;border-radius:17px;width:min(460px,94vw);padding:25px;box-shadow:0 25px 80px #142f4440}dialog::backdrop{background:#142f4459}dialog .label h2{font-size:21px}dialog label{display:block;font-weight:600;font-size:14px;margin:20px 0 6px}dialog select,dialog .primary{width:100%;height:44px}dialog .primary{margin-top:22px}dialog p{min-height:42px}#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#153641;color:white;border-radius:10px;padding:12px 18px;z-index:5;font-size:14px;box-shadow:0 6px 20px #173c4322}#toast:empty{display:none}
+@media(max-width:950px){main{grid-template-columns:290px 1fr}aside{padding:19px 16px}.top{padding:15px 12px 0}.group button,.parts button{padding:7px 9px}.tools{right:12px}.status .push,header>span{display:none}.top select{width:112px}.bottom{padding:0 6px 12px}}
+@media(max-width:735px){header{height:60px;padding:0 12px;gap:7px}header strong{font-size:21px}header .logo{width:30px}header button{padding:8px 11px}header #reset{font-size:0;gap:0}main{height:auto;display:flex;flex-direction:column}.stage{order:-1;height:54dvh;min-height:370px;border-bottom:1px solid var(--line)}aside{overflow:visible;border:0;padding:20px}h1{font-size:20px}.top{gap:4px;padding:9px 8px 0}.group button{font-size:12px;padding:7px 9px}.group button svg{display:none}.top select{width:98px;padding:5px;font-size:12px}.tools{top:10px;right:7px}.tools button{width:33px;min-height:33px}.parts{gap:0;padding:2px}.parts button{font-size:11px;padding:6px;gap:4px}.status{display:none}#axis{width:52px;height:52px;left:7px;bottom:0}#scale{bottom:9px;right:10px}.field{margin:8px 0}.number,.count{width:145px}}
+.unit{box-shadow:none;padding:3px;background:#f3f6f8}.unit button{flex:1;min-height:29px;padding:5px;background:transparent}.unit button[aria-pressed=true]{background:#fff;color:var(--green);box-shadow:0 1px 4px #213b4825}canvas{filter:drop-shadow(0 12px 10px #153a4817)}.stat{flex-wrap:wrap}
+@media(min-width:736px) and (max-height:1000px){aside{padding-top:19px}section,section:first-of-type{padding:14px 0}.field{margin:7px 0}.label{margin-bottom:9px}.stat{margin:6px 0}aside footer{padding-top:14px}}
+[hidden]{display:none!important}.access select{width:100%;margin-top:4px}.access details{margin-top:12px}.access summary{font-size:13px;font-weight:600;cursor:pointer;color:var(--green)}.check{display:flex;align-items:center;gap:7px;font-weight:600;font-size:14px}.check input{width:17px;height:17px;accent-color:var(--green)}input[type=range]{width:100%;accent-color:var(--green);margin:5px 0}.info{background:#edf5f3;border-radius:8px;padding:10px;color:#21564d;white-space:pre-line}.warn{color:#92431c;background:#fff2e6;padding:9px;border-radius:8px}.warn:empty{display:none}#error:not(:empty){position:sticky;bottom:0;z-index:3;box-shadow:0 0 0 3px white}#printNote{margin:8px 24px 0;display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:12px;color:#415964}#printNote .check{font-size:12px;color:#ab3d26}.parts{max-width:100%}.parts button{padding:6px 9px}.access .label{margin-bottom:7px}.access .number{width:108px}.access .field{font-size:13px}#tiltLabel{font-weight:600}#pinData{font-variant-numeric:tabular-nums}#hint{white-space:pre-line}aside{scrollbar-width:thin}#mount{font-weight:600}#pinLine{margin-top:12px}.parts button[aria-pressed=false]{text-decoration:none;opacity:.52}#quick{font-size:12px;padding:3px 0;min-height:24px;border:0;color:var(--green);background:none}.access details[open] summary{margin-bottom:9px}
+ @media(max-width:1070px){.group button svg{display:none}.group button{padding:7px 9px}.top{gap:5px}.top select{width:100px;padding:6px}.parts button{min-height:29px;font-size:12px}}
+ @media(max-width:735px){.top{flex-wrap:wrap}.top select{width:85px;font-size:11px}.group button{padding:6px;font-size:11px}.parts button{font-size:10px;padding:4px;min-height:24px}.stage{min-height:420px}#printNote{margin:5px 10px;gap:4px}#printNote>span{display:none}.tools{right:5px}.bottom{padding-bottom:4px}}
+ .keeperBlock{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}#singleKeeper{width:100%;margin-top:9px;color:var(--green)}#keeperControls details{margin-bottom:10px}
+ #leaveDetail{position:absolute;top:12px;left:18px;z-index:2;color:var(--green)}@media(max-width:735px){#leaveDetail{top:4px;left:6px;padding:5px;font-size:12px}}
+ /* The drawing buffer must never size its own viewport. Keep scrolling
+   inside the settings panel on desktop, and in the document on phones. */
+.scene{contain:size layout paint;overflow:hidden;min-width:0}
+/* Anchor the hidden file picker to its label inside the scrolling panel.
+   Otherwise its absolute position extends the root document below the panel. */
+.file{position:relative}
+.file input{inset:50% auto auto 50%;clip-path:inset(50%)}
+canvas{display:block;max-width:100%;max-height:100%;user-select:none}
+.language{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.language select{color:#183844;padding:8px}
+header button span{color:inherit}
+.field label,.stat,.status,#error,.info,.warn,footer>*{min-width:0;overflow-wrap:anywhere}
+.number,.count{flex:none}
+.top,.status{flex-wrap:wrap}
+.top select{width:auto;max-width:100%}
+.group,.parts{min-width:0}
+.status .push{text-align:right}
+#toast{max-width:94vw;overflow-wrap:anywhere;pointer-events:none}
+@media(min-width:736px){
+ html,body{height:100%;overflow:hidden}
+ body{display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh}
+ main{height:auto;min-height:0;grid-template-rows:minmax(0,1fr);overflow:hidden}
+ aside{min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+ .stage{overflow:auto;overscroll-behavior:contain}
+ .scene{min-height:205px}
+ .stage> :not(.scene){flex-shrink:0}
+ .top .group{flex-wrap:wrap}
+}
+@media(max-width:950px){.top select{font-size:12px;padding:6px}.top .group{flex-wrap:wrap}}
+@media(max-width:735px){
+ header{height:auto;min-height:60px;flex-wrap:wrap;padding:9px 10px}
+ header #reset span{display:none}
+ .language svg{display:none}
+ .language select{max-width:113px}
+ .stage{height:56vh;height:56svh;min-height:460px;flex:none}
+ .top .group{flex:1 1 auto}
+ .top .group button{flex:1;padding:6px 4px}
+ .top select{max-width:115px}
+ .parts button{font-size:12px;min-height:29px}
+ .bottom{padding-bottom:8px}
+ aside{min-width:0}
+ .scene{min-height:185px}
+ .status{display:flex;padding:7px 10px;overflow-wrap:anywhere}
+ #error:not(:empty){position:static}
+ .number,.count{width:120px}
+}
+@media(max-width:455px){
+ header{gap:5px}
+ header .logo{width:24px}
+ header strong{font-size:19px}
+ header button{padding:6px 9px}
+ header #export span{display:none}
+ .language select{font-size:13px;padding:5px}
+ .top select{width:100%;max-width:none;height:32px;min-height:32px}
+ .top .group{flex-basis:100%}
+ .stage{min-height:480px}
+ .tools{top:5px}
+ #leaveDetail{max-width:70%}
+}
+@media(max-width:350px){header .logo{display:none}.parts button{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+.credit{margin-top:16px;font-size:12px;min-height:0}.credit a{color:var(--green);text-underline-offset:2px}
+#guideDialog{width:min(740px,95vw);max-height:88dvh;padding:0;overscroll-behavior:contain}
+.guideBar{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:10px 22px;background:white;border-bottom:1px solid var(--line);color:var(--green)}
+#guideContent{padding:22px clamp(16px,4vw,36px) 32px;line-height:1.55;overflow-wrap:anywhere}
+.guideDrawing{display:block;width:100%;height:auto;margin:15px 0;border:1px solid var(--line);border-radius:9px}
+#guideContent h2{font-size:24px;line-height:1.2}
+#guideContent h3{margin:24px 0 8px;color:var(--green);font-size:18px}
+#guideContent p{font-size:15px;color:inherit;min-height:0;margin:10px 0}
+#guideContent ul,#guideContent ol{padding-left:22px}
+#guideContent li{margin:7px 0}
+#guideContent table{border-collapse:collapse;width:100%;font-size:14px}
+#guideContent th,#guideContent td{border-bottom:1px solid var(--line);text-align:left;padding:7px}
+#guideContent th{background:#eef6f5}
+#guideContent a{color:var(--green)}
+body:has(#guideDialog[open]){overflow:hidden}
+@media(max-width:950px){#guideButton span{display:none}}
+@media(max-width:455px){#guideButton,header #reset,header #export{padding:6px;width:34px}.language select{max-width:94px}}
+@media(max-width:370px){header .logo{display:none}}
+</style></head><body>
+<header><svg class="logo" viewBox="0 0 40 40" fill="none" stroke-linejoin="round"><path fill="#123c46" d="M20 1 38 11v18L20 39 2 29V11Z"/><path d="m6 13 14 8 14-8M20 21v14M6 19l14 8 14-8" stroke="#84e2c6" stroke-width="2.3"/><path d="m7 11 13-7 13 7-13 7Z" fill="#fff"/></svg><strong>ParaBox</strong><span data-t="subtitle">3D configurator</span><label class="language push"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><select id="language" data-aria="language" aria-label="Language"><option lang="en" value="en">English</option><option lang="it" value="it">Italiano</option><option lang="ru" value="ru">Русский</option><option lang="de" value="de">Deutsch</option><option lang="fr" value="fr">Français</option><option lang="es" value="es">Español</option></select></label><button id="guideButton" data-aria="guide" aria-label="Guide" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span data-t="guide">Guide</span></button><button id="reset" data-aria="resetHint" aria-label="Restore default settings" data-i="reset"><span data-t="reset">Reset</span></button><button class="primary" id="export" data-i="download"><span data-t="export">Export</span></button></header>
+<main><aside>
+<h1 data-t="heading">Parametric case</h1><button id="quick" data-t="quick">Handle and pins ↓</button><p>Rugged Box V2 · <span data-t="units">Dimensions in millimetres</span></p>
+<section><div class="label"><i data-i="ruler"></i><h2 data-t="dimensions">Dimensions</h2></div><div class="group unit" data-aria="basis" aria-label="Measurement reference"><button id="innerMode" aria-pressed="true" data-t="inner">Internal</button><button id="outerMode" aria-pressed="false" data-t="outer">External</button></div><div id="dims"></div><p id="measureHelp">Length runs along the latches. Add the two heights for the closed case.</p></section>
+<section><div class="label"><i data-i="link"></i><h2 data-t="fasteners">Latches and hinges</h2></div><div id="counts"></div><p id="limit"></p></section>
+ <section class="access"><div class="label"><i data-i="handle"></i><h2 data-t="fold">Folding handle</h2></div>
+ <select id="mount" data-aria="mount" aria-label="Handle position"><option value="none" data-t="none">No handle</option><option value="front" data-t="mountFront">Base · latch side</option><option value="right" data-t="mountRight">Base · right side</option><option value="left" data-t="mountLeft">Base · left side</option><option value="top" data-t="mountTop">On the lid</option></select>
+ <div id="gripControls"><div class="field"><label for="tilt" data-t="tilt">Handle angle</label><span id="tiltLabel"></span></div><input id="tilt" type="range" min="-90" max="90" step="1" value="0">
+ <div id="basicGrip"></div><details><summary data-t="brackets">Brackets, holes and section</summary><div id="detailGrip"></div></details>
+ <p class="info" id="gripData"></p><p class="warn" id="gripWarn"></p></div></section>
+ <section class="access"><div class="label"><i data-i="pin"></i><h2 data-t="pinTitle">Pins and retainers</h2></div>
+ <label class="check" id="pinLine"><input type="checkbox" id="pins"><span data-t="generate">Generate printable pins</span></label>
+ <p id="pinHelp"></p><div id="pinControls"><details><summary data-t="pinDetails">Diameters, head and clearance</summary><div id="detailPins"></div></details><p class="info" id="pinData"></p><p class="warn" id="accessWarn"></p><div class="keeperBlock"><label class="check"><input type="checkbox" id="keepers"><span data-t="printClips">Print R-clips</span></label>
+ <div id="keeperControls"><p data-t="clipHow">Slide the straight leg through the hole until the spring snaps over the pin tip.</p><details><summary data-t="clipDetails">Retainer fit and spring</summary><div id="detailKeepers"></div></details><p class="info" id="keeperData"></p><label for="detail" style="display:block;font-size:13px;margin-top:12px" data-t="detail">Inspect a joint</label><select id="detail"><option value="all" data-t="whole">Entire case</option><option value="hinge" data-t="hingeDetail">Hinge retainer</option><option value="upper" data-t="upper">Upper latch retainer</option><option value="lower" data-t="lower">Lower latch retainer</option><option value="grip" data-t="gripDetail">Handle retainer</option></select><button id="singleKeeper" type="button" data-i="download"><span data-t="single">Download one R-clip STL</span></button></div>
+ <p id="keeperHelp"></p></div><p data-t="test">Test one pair first. Use metal hardware for heavy loads.</p></div></section>
+ <p id="error" role="alert"></p>
+<section><div class="label"><i data-i="box"></i><h2 data-t="results">Final dimensions</h2></div><div class="stat"><span data-t="inside">Interior</span><b id="height"></b></div><div class="stat"><span data-t="overall">Overall size</span><b id="outer"></b></div><div class="stat"><span data-t="sealSize">Gasket outline</span><b id="seal"></b></div><p data-t="measure">Length × width × height when closed, at the selected handle angle. Separate hardware is excluded.</p></section>
+<button id="original" style="width:100%;margin-top:14px" data-t="original">Original case without accessories</button><footer><button id="save" data-i="save"><span data-t="save">Save settings</span></button><label class="file"><i data-i="folder"></i><span data-t="load">Load settings</span><input type="file" id="load" accept=".json"></label></footer>
+<p class="credit"><span data-t="adapted">Case design adapted from</span> <a href="https://www.printables.com/model/258431-rugged-box-parametric" target="_blank" rel="noopener noreferrer">Rugged Box (Parametric) · Whity</a><br><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> · <span data-t="terms">Non-commercial · Share alike</span></p>
+</aside><div class="stage">
+<div class="top"><div class="group" data-aria="modes" aria-label="Display mode"><button data-mode="closed" data-i="box"><span data-t="closed">Closed</span></button><button data-mode="open" data-i="open"><span data-t="open">Open</span></button><button data-mode="explode" data-i="layers" aria-pressed="true"><span data-t="explode">Exploded</span></button><button data-mode="print" data-i="print"><span data-t="print">Print</span></button></div>
+<select id="view" data-aria="view" aria-label="Camera view"><option value="iso" data-t="iso">3D view</option><option value="front" data-t="front">Front</option><option value="rear" data-t="rear">Rear</option><option value="top" data-t="top">Top</option><option value="bottom" data-t="bottom">Bottom</option><option value="side" data-t="side">Right</option><option value="left" data-t="left">Left</option></select></div>
+<div id="printNote" hidden><label class="check"><input type="checkbox" id="overhang" checked><span data-t="red">Red · overhangs above 45°</span></label><span data-t="layout">STL orientation · layout ignores bed size</span></div><div class="scene"><button id="leaveDetail" hidden data-t="back">← Back to case</button><canvas id="canvas" data-aria="canvas" aria-label="Interactive 3D model"></canvas><div class="tools"><button id="fit" data-i="fit" data-aria="fit" aria-label="Fit to view"></button><button id="plus" data-i="plus" data-aria="plus" aria-label="Zoom in"></button><button id="minus" data-i="minus" data-aria="minus" aria-label="Zoom out"></button></div><svg id="axis" viewBox="0 0 80 80"></svg><div id="scale"></div></div>
+<div class="bottom"><div class="parts" data-aria="visibility" aria-label="Show or hide parts"></div></div>
+<div class="status"><span id="led"></span><span id="status" aria-live="polite"></span><span class="push" data-t="controls">Left drag rotates · Right drag pans · Wheel zooms</span></div>
+</div></main>
+<dialog id="guideDialog" aria-labelledby="guideTitle">
+ <div class="guideBar"><strong id="guideTitle" data-t="guide">Guide</strong><button class="icon" id="guideClose" data-i="close" data-aria="close" aria-label="Close" autofocus></button></div>
+ <article id="guideContent"></article>
+</dialog>
+<dialog id="dialog" aria-labelledby="exportTitle"><div class="label"><h2 id="exportTitle" data-t="exportTitle">Export model</h2><button class="push icon" data-i="close" id="close" data-aria="close" aria-label="Close"></button></div><small id="summary"></small>
+<label for="format" data-t="format">Format</label><select id="format"><option value="step" data-t="step">STEP · CAD solids</option><option value="stl" data-t="stl">STL · 3D printing</option></select>
+<label for="part" data-t="components">Parts</label><select id="part"><option value="all" data-t="all">All parts</option><option value="0" data-t="base">Base</option><option value="1" data-t="lid">Lid</option><option value="2" data-t="seal">Gasket</option><option value="3" data-t="latch">Latch</option><option value="4" data-t="handle">Handle</option><option value="5" data-t="hingePin">Hinge pin</option><option value="6" data-t="latchPin">Latch pin</option><option value="7" data-t="handlePin">Handle pin</option><option value="8" data-t="clip">R-clip</option></select>
+<p id="hint"></p><small data-t="exportNote">View and visibility do not affect exports. Metal hardware is excluded. The ZIP includes assembly notes.</small><p class="credit"><span data-t="share">Keep the model credit and license with shared files.</span><br><a href="https://www.printables.com/model/258431-rugged-box-parametric" target="_blank" rel="noopener noreferrer">Whity · Rugged Box</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a></p><button class="primary" id="download" data-i="download"><span data-t="download">Download</span></button></dialog><div id="toast" role="status"></div>
+<script>/*SCRIPTS*/</script></body></html>
