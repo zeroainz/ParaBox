@@ -24,7 +24,7 @@ function translatePage(code){
   const key=e.parentElement.querySelector('input').id;
   e.setAttribute('aria-label',tr(+e.dataset.d<0?'less':'more')+' · '+tr(key));
  }
- for(const e of all('[data-kind]'))e.title=tr('isolate');
+ for(const e of all('[data-kind]'))e.title=tr('isolate')+' '+tr('paintHelp');
  $('measureHelp').textContent=tr(external?'outerHelp':'innerHelp');
  $('toast').textContent='';
 }

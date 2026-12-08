@@ -1,18 +1,25 @@
 // Orthographic CAD viewport. All display transforms are independent of exports.
-const palette=[[.22,.34,.42],[.33,.48,.57],[.03,.77,.60],[1,.54,.14],[.96,.43,.12],[.62,.72,.79],[.62,.72,.79],[.62,.72,.79],[.88,.16,.31]];
+const palette=[];
 const spin=(p,a)=>[p[0],p[1]*Math.cos(a)-p[2]*Math.sin(a),p[1]*Math.sin(a)+p[2]*Math.cos(a)];
-function displayPoint(p,k,mode,d,amount,part){
+function displayPoint(p,k,mode,d,amount,part,angle=1.84){
+ const gap=Math.max(20,Math.min(d.l,d.w*1.7)*.23)*amount;
+ if(k===14||k===15)return mode==='explode'?add(p,[0,k===15?-gap:0,-gap]):p;
+ if(k===16||k===17)return mode==='explode'?add(p,[0,0,d.h+gap]):p;
+ const lift=d.dividers?(d.h-d.drop)*2+gap*2:0;
+ if(mode==='explode'&&(k===9||k===10))return add(p,[0,0,d.h+gap+(k===10?d.h-d.drop+gap:0)]);
+ if(mode==='explode'&&(k===1||k===2||k===3||part.host==='upper'||(k===4&&d.mount==='top'))&&k!==8)p=add(p,[0,0,lift]);
  if(k===8){
   const q=mode==='explode'?add(p,mul(part.release,12)):p;
-  return displayPoint(q,part.parentKind,mode,d,amount,part);
+  return displayPoint(q,part.parentKind,mode,d,amount,part,angle);
  }
- const hinge=[0,d.w/2+7.86,d.h+2.4],pivot=[0,-d.w/2-6.76,d.h+10.4];
+ const hinge=[0,d.w/2+7.86,d.h+2.4+hingeRise(d)],pivot=[0,-d.w/2-6.76,d.h+10.4];
  const around=(v,o,a)=>add(o,spin(sub(v,o),a));
  if(mode==='open'&&(k===1||k===3||(k===4&&d.mount==='top')||part.host==='upper')){
   if(k===3)p=around(p,pivot,-1.25*amount);
-  return around(p,hinge,-1.84*amount);
+  return around(p,hinge,-angle*amount);
  }
  if(mode==='explode'){
+  if(part.secondHalf)p=add(p,mul(part.printFrame[2],6));
   const gap=Math.max(20,Math.min(d.l,d.w*1.7)*.23)*amount;
   if(k===4||k===7){
    const v=d.mount==='top'?[0,0,3.25*gap]:d.mount==='front'?[0,-1.7*gap,0]:[(d.mount==='left'?-1:1)*gap*1.55,0,0];
@@ -40,17 +47,34 @@ function gpu(canvas){
   return p;
  }
  const draw=program(`
- layout(location=0) in vec3 pos;layout(location=1) in vec3 normal;layout(location=2) in vec3 color;
+ layout(location=0) in vec3 pos;layout(location=1) in vec3 normal;layout(location=2) in vec3 color;layout(location=3) in float style;
  uniform mat3 basis;uniform vec3 center,scale;uniform vec2 pan;
- out vec3 N,C,W;
- void main(){vec3 p=basis*(pos-center);gl_Position=vec4(p*scale+vec3(pan,0.),1.);N=basis*normal;W=normal;C=color;}`,`
- in vec3 N,C,W;out vec4 frag;
+ out vec3 N,C,W;out vec2 xy;flat out float pattern;
+ void main(){vec3 p=basis*(pos-center);gl_Position=vec4(p*scale+vec3(pan,0.),1.);N=basis*normal;W=normal;C=color;xy=pos.xy;pattern=style;}`,`
+ in vec3 N,C,W;in vec2 xy;flat in float pattern;uniform vec2 bedHalf;uniform float dpi;out vec4 frag;
  void main(){
   vec3 n=normalize(N),l=normalize(vec3(-.55,.65,.58));
   float key=max(0.,dot(n,l)),sky=.5+.5*W.z;
   float rim=pow(1.-abs(n.z),3.);
   float spec=pow(max(0.,dot(n,normalize(l+vec3(0,0,1)))),28.);
   vec3 col=C*(.55+.37*sky+.28*key)+vec3(.12*rim+.18*spec+.022);
+  if(bedHalf.x>0.){
+   vec2 d=bedHalf-abs(xy);
+   float edge=min(d.x,d.y);
+   if(pattern<0.){
+    if(n.z<=.001)discard;
+    vec2 line=abs(mod(xy+5.,10.)-5.)/max(fwidth(xy),vec2(.0001));
+    float grid=1.-smoothstep(.15,.85,min(line.x,line.y)/dpi);
+    col=mix(vec3(.815,.858,.885),vec3(.57,.67,.72),grid*.65);
+    if(edge<0.)col=vec3(.31,.39,.45);
+    if(abs(edge)<max(.35,fwidth(edge)*dpi))col=vec3(.01,.49,.48);
+   }else if(edge<-.0001){
+    float stripe=step(5.,mod((gl_FragCoord.x-gl_FragCoord.y)/dpi,10.));
+    col=mix(vec3(.62,.05,.11),vec3(1.,.78,.34),stripe)*(.8+.2*key);
+   }
+  }
+  if(pattern>0.&&mod((gl_FragCoord.x-gl_FragCoord.y)/dpi,9.)<2.3)
+   col=mix(col,vec3(.91,.97,1.),.48);
   frag=vec4(col,1.);
  }`);
  const post=program(`
@@ -92,12 +116,14 @@ function gpu(canvas){
   }
   gl.viewport(0,0,w,h);gl.enable(gl.DEPTH_TEST);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(draw);
   gl.bindBuffer(gl.ARRAY_BUFFER,buf);if(last!==data){gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);last=data}
-  for(let i=0;i<3;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,36,i*12)}
+  for(let i=0;i<3;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,40,i*12)}
+  gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,1,gl.FLOAT,false,40,36);
   gl.uniformMatrix3fv(loc(draw,'basis'),false,[0,1,2].flatMap(i=>[R[i],U[i],V[i]]));
+  gl.uniform2fv(loc(draw,'bedHalf'),v.bed?[v.bed.w/2,v.bed.h/2]:[0,0]);gl.uniform1f(loc(draw,'dpi'),dpr);
   gl.uniform3fv(loc(draw,'center'),center);gl.uniform3f(loc(draw,'scale'),2*s/w,2*s/h,-1/depth);gl.uniform2f(loc(draw,'pan'),2*pan[0]/w,-2*pan[1]/h);
-  gl.drawArrays(gl.TRIANGLES,0,data.length/9);
+  gl.drawArrays(gl.TRIANGLES,0,data.length/10);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.DEPTH_TEST);gl.useProgram(post);
-  for(let i=0;i<3;i++)gl.disableVertexAttribArray(i);
+  for(let i=0;i<4;i++)gl.disableVertexAttribArray(i);
   gl.uniform1i(loc(post,'rgb'),0);gl.uniform1i(loc(post,'dep'),1);gl.uniform2f(loc(post,'pixel'),1/w,1/h);gl.uniform1f(loc(post,'ratio'),2*depth*s);gl.uniform1f(loc(post,'dpr'),dpr);
   gl.drawArrays(gl.TRIANGLES,0,3);
  };
@@ -107,15 +133,28 @@ function software(canvas){
  const ctx=canvas.getContext('2d');
  return (data,v)=>{
   const {w,h,V,project}=v,img=ctx.createImageData(w,h),z=new Float32Array(w*h).fill(-Infinity);
-  for(let i=0;i<data.length;i+=27){
-   const [a,b,c]=[0,9,18].map(j=>project(Array.from(data.slice(i+j,i+j+3))));
+  for(let i=0;i<data.length;i+=30){
+   const [a,b,c]=[0,10,20].map(j=>project(Array.from(data.slice(i+j,i+j+3))));
    const n=Array.from(data.slice(i+3,i+6)),light=.7+.24*n[2]+.22*Math.max(0,dot(V,n)),col=data.slice(i+6,i+9).map(x=>255*x*light+5);
+   const style=data[i+9],plate=style<0;if(plate&&V[2]<=.001)continue;
    const det=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]);if(Math.abs(det)<1e-9)continue;
    const x0=Math.max(0,Math.floor(Math.min(a[0],b[0],c[0]))),x1=Math.min(w-1,Math.ceil(Math.max(a[0],b[0],c[0])));
    for(let y=Math.max(0,Math.floor(Math.min(a[1],b[1],c[1])));y<=Math.min(h-1,Math.ceil(Math.max(a[1],b[1],c[1])));y++)for(let x=x0;x<=x1;x++){
     const u=((b[1]-c[1])*(x-c[0])+(c[0]-b[0])*(y-c[1]))/det,q=((c[1]-a[1])*(x-c[0])+(a[0]-c[0])*(y-c[1]))/det;
     if(u<0||q<0||u+q>1)continue;
-    const k=y*w+x,d=u*a[2]+q*b[2]+(1-u-q)*c[2];if(d>z[k]){z[k]=d;img.data.set(col,k*4);img.data[k*4+3]=255}
+    const k=y*w+x,d=u*a[2]+q*b[2]+(1-u-q)*c[2];if(d>z[k]){
+     z[k]=d;let rgb=col;
+     if(v.bed){
+      const r=1-u-q,X=u*data[i]+q*data[i+10]+r*data[i+20],Y=u*data[i+1]+q*data[i+11]+r*data[i+21];
+      const edge=Math.min(v.bed.w/2-Math.abs(X),v.bed.h/2-Math.abs(Y));
+      if(plate){
+       const line=Math.min(Math.abs(X-10*Math.round(X/10)),Math.abs(Y-10*Math.round(Y/10)));
+       rgb=Math.abs(edge)<Math.max(.35,v.dpr/v.s)?[3,125,122]:edge<0?[79,99,115]:line<.45*v.dpr/v.s?[170,190,203]:[208,219,226];
+      }else if(edge<-.0001)rgb=((x+y)/v.dpr)%10<5?[157,13,28]:[255,199,87];
+     }
+     if(style>0&&((x+y)/v.dpr)%9<2.3)rgb=[232,247,255].map((v,j)=>.52*rgb[j]+.48*v);
+     img.data.set(rgb,k*4);img.data[k*4+3]=255;
+    }
    }
   }
   ctx.putImageData(img,0,0);
@@ -123,17 +162,18 @@ function software(canvas){
 }
 function viewport(canvas){
  const paint=gpu(canvas)||software(canvas);
- let az=.53,el=.43,zoom=1,pan=[0,0],data=new Float32Array(),box=null,frame=0,lastView=null;
+ let az=.53,el=.43,zoom=1,pan=[0,0],data=new Float32Array(),box=null,bed=null,frame=0,lastView=null;
  const invalidate=()=>{if(!frame)frame=requestAnimationFrame(render)};
  function set(parts,d,mode,amount,shown){
   const a=[],lo=[Infinity,Infinity,Infinity],hi=lo.map(()=>-Infinity);
   const printing=mode==='print',highlight=printing&&document.getElementById('overhang').checked;
   const visible=parts.filter(v=>shown[v.kind]);
+  bed=printing?usableBed(printer):null;
   for(const part of (printing?printLayout(visible):visible))for(const tri of part.tris){
    const kind=part.kind;
    const t=printing?tri:tri.map(p=>displayPoint(p,kind,mode,d,amount,part)),n=unit(cross(sub(t[1],t[0]),sub(t[2],t[0])));
-   const color=highlight&&n[2]<-Math.SQRT1_2-1e-6&&t.some(p=>p[2]>.001)?[1,.045,.035]:palette[kind];
-   for(const p of t){a.push(...p,...n,...color);for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],p[j]);hi[j]=Math.max(hi[j],p[j])}}
+   const color=highlight&&n[2]<-Math.SQRT1_2-1e-6&&t.some(p=>p[2]>.001)?[1,.045,.035]:(part.tint||palette[kind]);
+   for(const p of t){a.push(...p,...n,...color,kind===-1?-1:part.companion?1:0);for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],p[j]);hi[j]=Math.max(hi[j],p[j])}}
   }
   box={lo,hi};data=new Float32Array(a);invalidate();
  }
@@ -146,7 +186,7 @@ function viewport(canvas){
   const center=mul(add(box.lo,box.hi),.5),size=sub(box.hi,box.lo),extent=v=>dot(v.map(Math.abs),size);
   const s=zoom*Math.min(w*.84/extent(R),h*.89/extent(U)),depth=norm(size)*1.1,shift=mul(pan,dpr);
   const project=p=>{const q=sub(p,center);return [w/2+shift[0]+s*dot(q,R),h/2+shift[1]-s*dot(q,U),dot(q,V)]};
-  lastView={w,h,R,U,V,center,s,depth,pan:shift,dpr,project};paint(data,lastView);
+  lastView={w,h,R,U,V,center,s,depth,pan:shift,dpr,project,bed};paint(data,lastView);
   const axis=document.getElementById('axis');
   axis.innerHTML=[[1,0,0],[0,1,0],[0,0,1]].map((a,i)=>{
    const x=dot(a,R),y=-dot(a,U),c=['#bf5844','#298967','#4377bf'][i];

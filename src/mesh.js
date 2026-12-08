@@ -82,10 +82,25 @@ function torus(f,out){
   prev=col;
  }
 }
+// Join the rectangular rib footprints in order. This avoids a generic
+// hole bridge passing through a later footprint on the same wall.
+function trackMesh(f,out){
+ const k=f.trackAxis,n=mul(f.g[2],f.s);
+ const rect=l=>l.map(start).sort((a,b)=>a[2]-b[2]||a[k]-b[k]);
+ const [A,B,C,D]=rect(f.loops[0]),holes=f.loops.slice(1).map(rect).sort((a,b)=>a[0][k]-b[0][k]);
+ const tri=(a,b,c)=>out.push(orient([a,b,c],n));
+ let [l,,u]=holes[0];tri(A,l,u);tri(A,u,C);
+ for(const [a,b,c,d] of holes){
+  if(a!==l){tri(A,l,a);tri(C,u,c);tri(l,u,a);tri(u,c,a)}
+  tri(A,a,b);tri(C,c,d);l=b;u=d;
+ }
+ tri(A,l,B);tri(C,u,D);tri(B,l,u);tri(B,u,D);
+}
 function mesh(body){
  const tris=[];
  for(const f of body.faces){
   const [t,c,n,x,r]=f.g,y=cross(n,x);
+  if(f.trackAxis!==undefined){trackMesh(f,tris);continue}
   if(t==='T'){torus(f,tris);continue}
   const loops=f.loops.map(l=>{
    let last,angle=0;
@@ -109,14 +124,16 @@ function printMesh(tris,kind,frame){
  return tris.map(tri=>tri.map(p=>sub(rotate(p),off)));
 }
 function stl(tris,kind,frame){
- tris=printMesh(tris,kind,frame);
+ return orientedSTL(printMesh(tris,kind,frame));
+}
+function orientedSTL(tris){
  const buf=new ArrayBuffer(84+50*tris.length),v=new DataView(buf);new Uint8Array(buf,0,80).set(new TextEncoder().encode("ParaBox adapts Whity printables.com/model/258431 CC BY-NC-SA 4.0"));
  v.setUint32(80,tris.length,true);let pos=84;
  for(const tri of tris){
   const [a,b,c]=tri,n=unit(cross(sub(b,a),sub(c,a)));
-  for(const x of [...n,...a,...b,...c]){v.setFloat32(pos,x,true);pos+=4}pos+=2;
+  // Centring symmetric trays can leave the same vertex at 0 and ±1e-14.
+  // Float32 preserves those tiny offsets, leaving a seam in the STL.
+  for(const x of [...n,...a,...b,...c]){v.setFloat32(pos,Math.abs(x)<1e-10?0:x,true);pos+=4}pos+=2;
  }
  return buf;
 }
-
-

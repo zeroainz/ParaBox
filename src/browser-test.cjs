@@ -42,6 +42,7 @@ const messages=require('./dictionaries.cjs'),html=path.resolve(__dirname,'../ind
   const axes=()=>page.innerHTML('#axis'),oldAxes=await axes();
   await drag('left');assert.notEqual(await axes(),oldAxes);
   const rotated=await pixels();await page.mouse.wheel(0,-250);await page.waitForTimeout(200);assert.ok(await pixels()!==rotated);
+  await page.click('#gear-size');
   await page.fill('#l','220');await page.press('#l','Enter');await page.waitForTimeout(250);
   await page.click('#outerMode');const size=await page.inputValue('#l');
   for(const [lang,dict] of Object.entries(messages)){
@@ -52,14 +53,19 @@ const messages=require('./dictionaries.cjs'),html=path.resolve(__dirname,'../ind
    await page.click('#guideButton');
    assert.equal(await page.textContent('#guideTitle'),dict.guide);
    assert.match(await page.textContent('#guideContent'),/200 × 150/);
-   assert.equal(await page.locator('#guideContent tbody tr').count(),3);
+   assert.deepEqual(await page.locator('#guideContent tbody').evaluateAll(t=>t.map(b=>b.rows.length)),[5,3]);
+   assert((await page.textContent('#guideContent')).includes(dict.sealHeight));
    await page.locator('.guideDrawing').evaluate(img=>img.decode());
    assert((await page.locator('#guideContent h3').count())>=6);
    assert(!(await page.textContent('#guideContent')).includes('**'));
    await page.click('#guideClose');assert.equal(await page.inputValue('#l'),size);
    assert.equal(await page.textContent('#error'),'');
    assert((await page.textContent('#measureHelp'))===dict.outerHelp);
-   assert((await page.textContent('#status')).includes(dict.updated));
+   assert((await page.textContent('#status')).includes(dict.pieces));
+   assert.equal(await page.locator('[data-t=dockIntro],[data-t=dockUse],[data-t=sessionHelp],[data-t=installPanels],[data-t=clipHow]').count(),0);
+   assert.equal(await page.locator('aside .examples, aside a[href*="demo="]').count(),0);
+   assert(await page.locator('#family').isVisible());assert(await page.locator('#gear-stack').isHidden());
+   assert(await page.locator('#gear-division').isVisible());
    assert.equal(await page.getAttribute('#fit','title'),dict.fit);
    assert.equal(await page.evaluate(()=>all('[data-t]').filter(e=>e.textContent!==tr(e.dataset.t)).length),0);
    await page.click('#export');await page.selectOption('#format','stl');
@@ -80,8 +86,9 @@ const messages=require('./dictionaries.cjs'),html=path.resolve(__dirname,'../ind
   await page.waitForFunction(()=>document.getElementById('l').value==='220');
   await page.click('#export');await page.selectOption('#format','step');
   assert((await download('#download')).includes(Buffer.from('MANIFOLD_SOLID_BREP')));
-  await page.selectOption('#detail','hinge');assert((await download('#singleKeeper')).length>100);
+  await page.click('#gear-keepers');await page.selectOption('#detail','hinge');assert((await download('#singleKeeper')).length>100);
   await page.click('#leaveDetail');await page.click('#reset');
+  await page.evaluate(()=>document.querySelectorAll('.gear[aria-expanded=false]').forEach(e=>e.click()));
   for(const [width,height,lang] of [[1920,1080,'en'],[1024,640,'de'],[736,560,'fr'],[735,640,'it'],[390,844,'ru'],[320,568,'es']]){
    await page.setViewportSize({width,height});await page.selectOption('#language',lang);
    await page.evaluate(()=>document.querySelectorAll('details').forEach(d=>d.open=true));

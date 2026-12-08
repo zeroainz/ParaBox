@@ -17,7 +17,7 @@ function stepFile(bodies,p){
   const r=put((shape?'ADVANCED_BREP_':'')+"SHAPE_REPRESENTATION('',"+list(shape?[origin,shape]:[origin])+","+ctx+")");
   put('SHAPE_DEFINITION_REPRESENTATION('+s+','+r+')');return {d,r};
  }
- const root=bodies.length>1?product('ParaBox '+[p.l,p.w,p.h,p.t].join('x')+' mm'):null;
+ const root=bodies.length>1?product('ParaBox '+[cavitySize(p).l,cavitySize(p).w,p.h,innerDepth(p)].map(x=>+x.toFixed(5)).join('x')+(isFlat(p)?' flat':'')+' mm'):null;
  const types={P:'PLANE',C:'CIRCLE',E:'ELLIPSE',Y:'CYLINDRICAL_SURFACE',K:'CONICAL_SURFACE',T:'TOROIDAL_SURFACE'};
  const geom=([t,v,n,x,...r])=>put(types[t]+"('',"+[axis(v,n,x),...r.map(real)]+")");
  for(const body of bodies){

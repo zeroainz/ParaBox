@@ -26,33 +26,18 @@ const icons={
  save:'M4 3h12l4 4v14H4zM8 3v6h8V3M8 21v-7h8v7',folder:'M2 6h8l2 3h10l-2 11H3z',fit:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5M9 9h6v6H9z',plus:'M5 12h14M12 5v14',minus:'M5 12h14',close:'m5 5 14 14M19 5 5 19'
 };
 all('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="'+icons[e.dataset.i]+'"/></svg>'));
-const names=['base','lid','seal','latch','handle','hingePin','latchPin','handlePin','clip'];
-const groups=['base','lid','seal','latches','handle','pins',null,null,'clips'];
+const names=['base','lid','seal','latch','handle','hingePin','latchPin','handlePin','clip','columnPlate','rowPlate',null,null,null,'shoe','releasePart','bin','frame'];
+const groups=['base','lid','seal','latches','handle','pins',null,null,'clips','columnPlate','rowPlate',null,null,null,'shoe','releasePart','bin','frame'];
 const mins={l:44,w:46,h:25.1,t:18.1,n:1,m:1};
 const fields=Object.keys(mins);
 for(const k of fields){
  const c=k==='n'||k==='m',input='<input type="number" id="'+k+'" value="'+initial[k]+'" min="'+mins[k]+'" max="2000" step="'+(c?1:0.1)+'" required>';
  $(c?'counts':'dims').insertAdjacentHTML('beforeend','<div class="field"><label for="'+k+'" data-t="'+k+'"></label>'+(c?'<div class="count"><button data-d="-1">−</button>'+input+'<button data-d="1">+</button></div>':'<div class="number">'+input+'<span>mm</span></div>')+'</div>');
 }
-// Arrange the actual STL orientations on a common Z=0 plane. This view does
-// not assume a printer size, and includes every required copy.
 function bounds(tris){
  const lo=[Infinity,Infinity,Infinity],hi=lo.map(()=>-Infinity);
  for(const t of tris)for(const p of t)for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],p[j]);hi[j]=Math.max(hi[j],p[j])}
  return {lo,hi,size:sub(hi,lo)};
-}
-function printLayout(parts){
- const pieces=parts.map(part=>{
-  if(!part.bed)part.bed=printMesh(part.tris,part.kind,part.printFrame);
-  return {part,size:bounds(part.bed).size};
- }).sort((a,b)=>b.size[1]-a.size[1]);
- const gap=8,width=Math.max(...pieces.map(x=>x.size[0]),Math.sqrt(pieces.reduce((s,{size:[w,h]})=>s+(w+gap)*(h+gap),0))*1.35);
- let x=0,y=0,row=0;
- return pieces.map(({part,size:[w,h]})=>{
-  if(x&&x+w>width){x=0;y+=row+gap;row=0}
-  const delta=[x+w/2,y+h/2,0];x+=w+gap;row=Math.max(row,h);
-  return {...part,tris:part.bed.map(t=>t.map(v=>add(v,delta)))};
- });
 }
 const extras={
  basicGrip:{grip:1,reach:1},
@@ -63,10 +48,21 @@ const extras={
 for(const [group,items] of Object.entries(extras))for(const [k,step] of Object.entries(items)){
  $(group).insertAdjacentHTML('beforeend','<div class="field" id="row-'+k+'"><label for="'+k+'" data-t="'+k+'"></label><div class="number"><input type="number" id="'+k+'" step="'+step+'" value="'+options[k]+'"><span>mm</span></div></div>');
 }
+for(const [k,[min,max]] of Object.entries({...handleBounds,...pinBounds,...keeperBounds})){
+ $(k).min=min;$(k).max=max;
+}
 let params,bodies,parts=[],mode='closed',shown=names.map(()=>true),timer,toastTimer,external=false;
 const allowance={l:8.52,w:22.79,h:2.4,t:2.4,n:0,m:0};
 const convert=(v,k,sign)=>Number((v+(external?sign*allowance[k]:0)).toFixed(6));
 function basis(ext,p=params){
+ // Outer dimensions include the projecting tab, feet and thicker lid.
+ let g;
+ if(docked(p))try{g=dockPlan(p)}catch{} // Allow the user to correct invalid inputs.
+ const delta=g?0:2*wallDelta(p);
+ allowance.l=8.52+delta;
+ allowance.w=(g?.locks.length?23.52:22.79)+delta;
+ allowance.h=(p.floorSkin??2.4)+(g?dockBase+(g.feet.length?standOff+footDrop:g.locks.length?standOff+toothDrop:0):0);
+ allowance.t=(p.roof??2.4)+(g?dockLid:0);
  external=ext;
  $('innerMode').setAttribute('aria-pressed',!ext);$('outerMode').setAttribute('aria-pressed',ext);
  $('measureHelp').textContent=tr(ext?'outerHelp':'innerHelp');
@@ -76,49 +72,89 @@ function basis(ext,p=params){
  }
 }
 $('innerMode').onclick=()=>{basis(false);update()};$('outerMode').onclick=()=>{basis(true);update()};
-const viewer=viewport($('canvas'));
+const viewer=viewport($('canvas'));initCards();
 function message(s){$('toast').textContent=s;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').textContent='',3300)}
+let wasPrinting=false;
 function refresh(){
  if(!parts.length)return;
+ // Restore the perspective when leaving the top-down plate preview.
+ const printing=mode==='print';
+ if(printing!==wasPrinting){
+  $('view').value=printing?'top':'iso';
+  viewer.fit(views[$('view').value]);wasPrinting=printing;
+ }
  if(!parts.some(p=>shown[p.kind]))shown.fill(true);
  const gripOption=$('detail').querySelector('[value=grip]');
  gripOption.hidden=gripOption.disabled=!parts.some(b=>b.kind===7);
  const pin=parts.find(b=>b.kind>=5&&b.kind<=7&&b.host===$('detail').value);
+ const joint=pin?parts.filter(b=>b.kind===pin.kind&&b.host===pin.host&&b.station===pin.station):[];
  const keeper=pin&&parts.find(b=>b.kind===8&&b.host===pin.host&&b.station===pin.station);
- if(!keeper)$('detail').value='all';
- $('leaveDetail').hidden=!keeper;
- document.querySelector('.bottom').hidden=!!keeper;
- viewer.set(keeper?[pin,keeper]:parts,params,mode,1,keeper?names.map(()=>true):shown);
- $('printNote').hidden=mode!=='print';
+ if(!pin)$('detail').value='all';
+ $('leaveDetail').hidden=!pin;
+ document.querySelector('.bottom').hidden=!!pin;
+ let scene=parts;
+ if(!pin){
+  if(mode==='inside')scene=parts.filter(b=>[0,9,10,16,17].includes(b.kind));
+  else if(mode==='stacked'&&docked(params))scene=dockScene(params,parts);
+  else if(mode==='holes'&&docked(params)){
+   const b=baseIndex?build(activeBase(params))[0]:parts[0];
+   scene=[b.tris?b:{...b,tris:mesh(b)}];
+  }
+
+ }
+ if(!scene.some(b=>shown[b.kind]))shown[0]=true;
+ viewer.set(pin?joint.concat(keeper||[]):scene,shellSize(params),mode,1,pin?names.map(()=>true):shown);
+ $('viewCaption').hidden=!['inside','stacked'].includes(mode);
+ $('viewCaption').textContent=mode==='stacked'?$('tileData').textContent:params.dividers?$('cellData').textContent.split('\n')[0]:tr('insideView');
+ if(mode==='holes'){$('viewCaption').hidden=false;$('viewCaption').textContent=$('whichBase').selectedOptions[0]?.textContent+' · '+tr('under')+' · '+$('seatCount').textContent}
+ if(!$('error').textContent)$('status').textContent=measure('pieces',mode==='stacked'||mode==='holes'?scene.length:parts.length);
+ $('tileData').hidden=mode==='stacked';
+ $('printNote').hidden=$('bedCaption').hidden=mode!=='print';
+ bedStatus();
  all('[data-mode]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.mode===mode));
  all('[data-kind]').forEach(e=>{
-  const k=+e.dataset.kind,items=parts.filter(v=>k===5?v.kind>=5&&v.kind<=7:v.kind===k);
-  e.hidden=!items.length;e.setAttribute('aria-pressed',shown[k]);
+  const source=mode==='stacked'&&docked(params)?scene:parts;
+  const k=+e.dataset.kind,items=source.filter(v=>k===5?v.kind>=5&&v.kind<=7:v.kind===k);
+  e.hidden=!items.length||!scene.some(v=>k===5?v.kind>=5&&v.kind<=7:v.kind===k);e.setAttribute('aria-pressed',shown[k]);
   e.lastChild.textContent=' '+(groups[k]?tr(groups[k]):'')+(items.length>1?' ×'+items.length:'');
  });
 }
 names.forEach((name,k)=>{
- if(k===6||k===7)return;
- const e=document.createElement('button');e.dataset.kind=k;e.title=tr('isolate');
- e.innerHTML='<span class="dot" style="--c:'+['#374f62','#607e94','#0dc49a','#ff902d','#ee7024','#9aacba',null,null,'#d93256'][k]+'"></span> '+name;
+ if(!name||k===6||k===7)return;
+ const e=document.createElement('button');e.dataset.kind=k;e.title=tr('isolate')+' '+tr('paintHelp');
+ e.innerHTML='<span class="dot"></span> '+name;
  e.onclick=ev=>{const on=ev.shiftKey||!shown[k];if(ev.shiftKey)shown.fill(false);shown[k]=on;if(k===5)shown.fill(on,5,8);refresh();viewer.fit()};
+ let touch;
+ e.oncontextmenu=ev=>{ev.preventDefault();if(!$('colors').open)colorDialog(k)};
+ e.onkeydown=ev=>{if(ev.key==='F2'||ev.key==='ContextMenu'||(ev.shiftKey&&ev.key==='F10')){ev.preventDefault();colorDialog(k)}};
+ e.onpointerdown=ev=>{if(ev.pointerType!=='mouse')touch=setTimeout(()=>colorDialog(k),550)};
+ e.onpointerup=e.onpointercancel=e.onpointerleave=()=>clearTimeout(touch);
+ e.addEventListener('click',ev=>{if($('colors').open)ev.stopImmediatePropagation()},true);
  document.querySelector('.parts').append(e);
 });
-function lock(on){$('singleKeeper').disabled=on;$('innerMode').disabled=$('outerMode').disabled=on;$('export').disabled=$('save').disabled=on;$('led').style.background=on?'#c57527':''}
+function lock(on){$('resizeBed').disabled=on;$('viewSeats').disabled=$('seatSTL').disabled=$('dockTest').disabled=on;$('pairZip').disabled=on;$('singleKeeper').disabled=on;$('innerMode').disabled=$('outerMode').disabled=on;$('export').disabled=$('save').disabled=on;$('led').style.background=on?'#c57527':''}
 function read(){
- const p=Object.fromEntries(fields.map(k=>[k,convert($(k).valueAsNumber,k,-1)]));
- for(const k in options)p[k]=k==='mount'?$(k).value:(k==='pins'||k==='keepers')?$(k).checked:$(k).valueAsNumber;
+ const p=normalized({...readClassic(),...readModules()});
+  if(docked(p)&&p.dividers&&p.h===10&&p.drop>(boxesOn(p) ? .5 : 2)){
+   $('drop').value=p.drop=.3;
+  }
+ p[p.lidStyle+'Drop']=p.drop;
  return p;
 }
 function panels(p){
- const top=p.mount==='top';
+ featurePanels(p);const top=p.mount==='top';
  $('keeperControls').hidden=!p.keepers;
- $('keeperHelp').textContent=tr(p.keepers?'clipHelp':'metal');
+ $('keeperHelp').textContent=p.keepers?'':tr('metalHint');
  $('gripControls').hidden=p.mount==='none';$('pinControls').hidden=!p.pins;
- $('row-axisHeight').hidden=$('row-pitch').hidden=$('row-grip').hidden=top;$('row-pilot').hidden=!top;
+ const screw=screwSize(p);
+ $('inspectPin').hidden=!!screw;$('boltDetails').hidden=!screw;
+ $('hingeChoice').hidden=$('row-screwGap').hidden=!screw;$('pinDimensions').hidden=!!screw;
+ $('row-bore').hidden=!!screw;
+ $('pinNote').textContent=screw?'':p.pinType==='round'?'':tr(p.pinType==='split'?'gluePair':'layPin');
+ $('row-axisHeight').hidden=$('row-pitch').hidden=$('row-grip').hidden=top;$('row-pilot').hidden=!top||!!screw;
  document.querySelector('label[for=lug]').textContent=tr(top?'half':'lug');
  $('tiltLabel').textContent=p.tilt+'°';
- $('pinHelp').textContent=tr(p.pins?'pinHelp':'screws');
+ $('pinHelp').textContent=screw?'':p.pins?(isFlat(p)&&docked(p)&&p.keepers?tr('release'):''):tr('pinOff');
 }
 const line=(...items)=>items.join(' · ');
 const measure=(key,value)=>tr(key)+' '+value;
@@ -126,59 +162,104 @@ const listPart=k=>quantity(k)+' × '+tr(names[k]);
 function clipSize(d){
  return line(measure('hole','Ø '+dims(params.wire)),measure('leg',dims(d.tongue,d.thickness)));
 }
+function boltDimensions(p){
+ const rows=[line('M'+screwSize(p),tr('passDia')+' '+dims(screwBore(p))),
+  tappedHinge(p)?line(tr('tapEar'),'Ø '+dims(threadPilot(p))):tr('nutEnd')];
+ if(p.mount==='top')rows.push(line(tr('handle'),measure('pilot',dims(threadPilot(p)))));
+ return [...rows,tr('hingeLimit')].join('\n');
+}
+function boltSummary(p){
+ const m='M'+screwSize(p),span=p.arm+p.play+p.lug;
+ const rows=[line(m,tr('passDia')+' '+dims(screwBore(p))),
+  line(tr('m'),p.m+' × '+m,measure('span',dims(30))),
+  tappedHinge(p)?line(tr('tapEar'),measure('pilot',dims(threadPilot(p))),tr('tapDirection')):tr('nutEnd'),
+  tr('hingeLimit'),
+  line(tr('latches'),(2*p.n)+' × '+m,measure('span',dims(30)),tr('nutEnd'))];
+ if(p.mount==='top')rows.push(line(tr('handle'),'2 × '+m,measure('pilot',dims(threadPilot(p))),tr('topTap'),tr('washers',dims(p.arm))));
+ else if(p.mount!=='none')rows.push(line(tr('handle'),'2 × '+m,measure('span',dims(span)),tr('nutEnd')));
+ return rows.join('\n');
+}
 function summaries(p){
- const g=gripPlan(p),box=bounds(parts.flatMap(x=>x.tris));
- $('height').textContent=dims(p.l,p.w,p.h+p.t);
+ const g=gripPlan(shellSize(p)),inside=cavitySize(p),box=bounds(parts.flatMap(x=>x.tris));
+ $('height').textContent=dims(inside.l,inside.w,p.h+innerDepth(p));
  $('outer').textContent=dims(...box.size);
- $('seal').textContent=dims(p.l+6.06,p.w+6.06);
+ for(const [i,id] of ['basePrint','lidPrint'].entries()){
+  const b=bounds(parts[i].tris);$(id).textContent=dims(...b.size.slice(0,2));
+ }
+ $('seal').textContent=dims(...bounds(parts.find(b=>b.kind===2).tris).size);featureSummary(p);
  if(g){
   const pitch=g.top?2*g.inner:2*g.center;
   const bed=printMesh(parts.find(x=>x.kind===4).tris,4,[g.A,g.B,g.C]);
   $('gripData').textContent=[
    line(measure('opening',dims(2*g.wide)),measure(g.top?'between':'spacing',dims(pitch))),
-   g.top?tr('topNote'):tr('axisNote',dims(g.depth))+' '+tr(p.pins?'two':'bolts'),
+   g.top?tr('topNote'):tr('axisHeightInfo',dims(g.depth)),
    measure('bed',dims(...bounds(bed).size))
   ].join('\n');
-  $('gripWarn').textContent=(box.lo[2]<-.01?tr('below',dims(-box.lo[2]))+' ':'')+tr(g.front?'frontNote':g.top?'extend':'sideNote');
+  $('gripWarn').textContent=(box.lo[2]<(docked(p)?-dockBase-standOff-footDrop:0)-floorDelta(p)-.01?tr('below',dims((docked(p)?-dockBase-standOff-footDrop:0)-floorDelta(p)-box.lo[2]))+' ':'')+(g.front&&p.tilt!==0?tr('frontHint'):'');
  }
- $('accessWarn').textContent=p.pins&&(p.n>2||p.m>2||(g?.front&&p.n===1))?tr('access'):'';
- $('pinData').textContent=uniqueParts().filter(x=>x.kind>=5&&x.kind<=7)
-  .map(b=>line(listPart(b.kind),'Ø '+dims(b.spec.diameter,b.spec.total))).join('\n');
+ $('accessWarn').textContent=p.pins&&(p.n>2||p.m>2||(g?.front&&p.n===1))?tr('accessHint'):'';
+ $('boltNotes').textContent=screwSize(p)?boltSummary(p)+'\n\n'+tr('boltUse'):'';
+ $('pinData').textContent=screwSize(p)?boltDimensions(p):uniqueParts().filter(x=>x.kind>=5&&x.kind<=7)
+  .map(b=>line(listPart(b.kind)+(p.pinType==='split'?' · '+tr('halfPart'):''),'Ø '+dims(b.spec.diameter,b.spec.total))).join('\n');
  const keeper=parts.find(x=>x.kind===8);
  if(keeper)$('keeperData').textContent=[
   line(listPart(8),tr('oneEach')),clipSize(keeper.keeper),
   measure('overall',dims(...bounds(printMesh(keeper.tris,8,keeper.printFrame)).size))
  ].join('\n');
  const active=$('part').value;
- for(const e of $('part').options)e.hidden=e.disabled=e.value!=='all'&&!bodies.some(b=>b.kind===+e.value);
- if(active!=='all'&&!bodies.some(b=>b.kind===+active))$('part').value='all';
+ $('part').replaceChildren(new Option(tr('all'),'all'));
+ for(const b of uniqueParts())$('part').add(new Option(partLabel(b),partID(b)));
+ $('part').value=uniqueParts().some(b=>partID(b)===active)?active:'all';
 }
 function update(){
- clearTimeout(timer);const p=read();panels(p);
- const max=maxCount(p.l);
+ clearTimeout(timer);timer=0;const p=read();panels(p);
+ const max=maxCount(shellSize(p).l);
  $('limit').textContent=max>0?tr('limit',max):tr('longer');
  for(const k of ['n','m']){
   $(k).max=Math.max(1,max)||1;$(k).previousElementSibling.disabled=p[k]<=1;$(k).nextElementSibling.disabled=p[k]>=max;
  }
  try{
   const b=build(p),q=b.map(body=>({...body,tris:mesh(body)}));
-  params=p;bodies=b;parts=q;refresh();summaries(p);
-  $('error').textContent='';$('status').textContent=line(measure('pieces',b.length),tr('updated'));lock(false);
+  params=p;bodies=b;parts=q;plateIndex=0;if(external)basis(true,p);summaries(p);$('planError').textContent=$('error').textContent='';refresh();remember();
+  $('planMap').inert=$('planNumbers').inert=$('binButtons').inert=false;
+  lock(false);
  }catch(e){
-  $('error').textContent=e.message;
+  $('planMap').inert=$('planNumbers').inert=$('binButtons').inert=true;
+  $('planError').textContent=$('error').textContent=e.message;
   $('keeperData').textContent=$('gripData').textContent=$('pinData').textContent=tr('correct');
   $('gripWarn').textContent=$('accessWarn').textContent='';
   $('status').textContent=line(tr('last'),e.message);lock(true);
  }
 }
 function apply(input){
+ baseIndex=0;selection=null;waitingCorner=false;customMode.clear();freeSize=null;lastStock=null;
+ if((input.version&&input.version<7)||('binPitch' in input&&!('autoPitch' in input)))
+  input={...input,legacyInset:true,autoPitch:false};
+ if(!input.lidStyle&&input.dividers)input={...input,lidStyle:'classic',lidChosen:true};
+ if(input.cover&&input.dividers)message(tr('oldCover'));
+ if(docked(input)&&input.version&&input.version<12){
+  // The old T positions have no one-to-one equivalent. Preserve material
+  // and screw settings but return their maps to the automatic layout.
+  const keep=v=>v&&({...v,depth:Math.max(4,v.depth)});
+  const cfg=input.version===11?fixingData(input).map(v=>({foot:keep(v?.foot),spring:keep(v?.spring)})):[];
+  input={...input,fixings:JSON.stringify(cfg)};message(tr('newDock'));
+ }
+ if(docked(input)&&!stockSize(input)){
+  freeSize=sizeSnapshot({...initial,...input});
+  input=standardCase(input);message(tr('snapped'));
+ }
+ if(docked(input)&&!input.fixings&&Number.isFinite(input.pilotDock)){
+  const old={bolt:3,bore:input.pilotDock,depth:5.9};
+  input={...input,fixings:JSON.stringify(Array.from({length:6},()=>({foot:old,spring:old})))};
+ }
  $('detail').value='all';
- const p={...options,...input};validate(p);gripPlan(p);basis(false,p);
+ const p={...options,...modules,...input};validateDesign(normalized(p));gripPlan(shellSize(normalized(p)));setModules(p);
+ basis(false,p);
  $('tilt').min=p.mount==='top'?0:-90;
  for(const k in options){if(k==='pins'||k==='keepers')$(k).checked=p[k];else $(k).value=p[k]}
  update();viewer.fit();
 }
-all('input[type=number],#tilt').forEach(e=>{e.oninput=()=>{lock(true);$('tiltLabel').textContent=$('tilt').value+'°';clearTimeout(timer);timer=setTimeout(update,e.id==='tilt'?60:160)};e.onchange=update});
+all('aside input[type=number],#tilt').forEach(e=>{e.oninput=()=>{lock(true);$('tiltLabel').textContent=$('tilt').value+'°';clearTimeout(timer);timer=setTimeout(update,e.id==='tilt'?60:160)};e.onchange=update});
 $('mount').onchange=()=>{$('tilt').min=$('mount').value==='top'?0:-90;$('tilt').value=0;$('pitch').value=0;$('axisHeight').value=0;shown.fill(true);update();viewer.fit()};
 $('detail').onchange=()=>{
   if($('detail').value!=='all'){
@@ -190,39 +271,82 @@ $('detail').onchange=()=>{
  };
  $('leaveDetail').onclick=()=>{$('detail').value='all';$('detail').onchange()};
  $('keepers').onchange=()=>{shown[8]=true;update()};
-$('pins').onchange=()=>{shown.fill(true,5);update()};
-$('quick').onclick=()=>window.innerWidth<=735?document.querySelector('.access').scrollIntoView({block:'start',behavior:'smooth'}):document.querySelector('aside').scrollTo({top:document.querySelector('.access').offsetTop-document.querySelector('aside').offsetTop,behavior:'smooth'});
+$('inspectPin').onclick=()=>{
+ $('detail').value='hinge';mode='closed';refresh();viewer.fit([.38,.46]);
+};
+$('hingeEnd').onchange=update;
+$('pinType').onchange=$('pins').onchange=()=>{
+ if(!printsPins(readClassic()))$('detail').value='all';
+ shown.fill(true,5);update();viewer.fit();
+};
 $('overhang').onchange=refresh;
-all('[data-d]').forEach(e=>e.onclick=()=>{const input=e.parentElement.querySelector('input');input.value=Math.max(1,(input.valueAsNumber||0)+Number(e.dataset.d));update()});
-all('[data-mode]').forEach(e=>e.onclick=()=>{mode=e.dataset.mode;refresh();viewer.fit()});
+all('[data-d]').forEach(e=>e.onclick=()=>{const input=e.parentElement.querySelector('input');input.value=Math.max(+input.min,Math.min(+input.max,(input.valueAsNumber||0)+Number(e.dataset.d)));resetStations(input.id);update()});
+all('[data-mode]').forEach(e=>e.onclick=()=>{mode=e.dataset.mode;if(mode==='print'){plateIndex=0;plateFilter='all'}if(['inside','stacked','print'].includes(mode))$('detail').value='all';refresh();viewer.fit();remember()});
 const views={iso:[.53,.46],front:[0,0],rear:[Math.PI,0],top:[0,Math.PI/2],bottom:[0,-Math.PI/2],side:[Math.PI/2,0],left:[-Math.PI/2,0]};
 $('view').onchange=()=>viewer.fit(views[$('view').value]);$('fit').onclick=()=>viewer.fit(views[$('view').value]);
 $('plus').onclick=()=>viewer.zoom(1.22);$('minus').onclick=()=>viewer.zoom(1/1.22);
-$('reset').onclick=()=>{$('toast').textContent='';document.querySelector('aside').scrollTop=0;mode='closed';shown.fill(true);$('view').value='iso';apply(initial);viewer.fit(views.iso)};
+$('reset').onclick=()=>{$('openUpper').checked=false;lastMount='front';$('lift').value=0;$('liftValue').textContent=dims(0);$('toast').textContent='';document.querySelector('aside').scrollTop=0;mode='closed';shown.fill(true);$('view').value='iso';apply(initial);viewer.fit(views.iso)};
 function save(name,content){
  const url=URL.createObjectURL(content instanceof Blob?content:new Blob([content],{type:'application/octet-stream'}));
  const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
-const stem=()=> 'ParaBox_'+[params.l,params.w,params.h,params.t].join('x')+'_'+params.n+'L_'+params.m+'H_'+params.mount+(params.pins?(params.keepers?'_pins_clips':'_pins'):'');
-const config=()=>JSON.stringify({version:3,unit:'mm',...params},null,2);
-const uniqueParts=()=>bodies.filter((b,i)=>bodies.findIndex(x=>x.kind===b.kind)===i);
+function stem(){
+ const p=params,inside=cavitySize(p),box=[[inside.l,inside.w,p.h,isFlat(p)?'flat':p.t].join('x'),p.n+'L',p.m+'H',p.mount];
+
+ if(p.pins&&p.pinType!=='round')box.push(p.pinType);
+ if(screwSize(p))box.push(tappedHinge(p)?'tap':'nut');
+ if(printsPins(p))box.push(p.keepers?'pins_clips':'pins');
+ if(sealHeight(p)!==modules[sealKey(p)])box.push('TPU'+sealHeight(p));
+ if(docked(p))box.push('dock');
+ if(boxesOn(p))box.push('bins');else if(p.dividers){const q=cavitySize(p),d=divisionPlan(q);box.push(panelRegions(q,d).regions.length+'cells',p.plate+'mm')}
+ return ['ParaBox',...box].join('_');
+}
+$('pairZip').onclick=exportDockStack;
+const settingsVersion=p=>Object.keys(sealRanges).some(k=>p[k]!=null&&p[k]!==modules[k])?14:p.pinType&&p.pinType!=='round'?13:docked(p)?12:9;
+const config=()=>JSON.stringify({version:settingsVersion(params),unit:'mm',...params,colors},null,2);
+const partID=b=>String(b.kind)+(b.variant?'_'+b.variant:'');
+const distinct=set=>set.filter((b,i)=>set.findIndex(x=>partID(x)===partID(b))===i);
+const copiesOf=(set,b)=>set.filter(x=>partID(x)===partID(b)).length;
+const uniqueParts=()=>distinct(parts);
+const partLabel=b=>tr(names[b.kind])+(b.spec&&b.variant?' · '+tr('type_'+b.variant):b.variant?' '+b.variant:'');
+const partFile=(b,n)=>names[b.kind]+(b.variant?'_'+b.variant:'')+'_x'+n+'.stl';
+const binaryPart=b=>{
+ const v=bedItem(b);if(!v.fits)throw Error(tr('outsideBed'));
+ return orientedSTL(v.tris);
+};
+const entryLabel=b=>copiesOf(parts,b)+' × '+partLabel(b);
 const quantity=k=>bodies.filter(b=>b.kind===k).length;
-const orientation=['flat','inverted','flex','upright','broad','vertical','vertical','vertical','noSupports'];
+const orientation=['flat','inverted','flex','upright','broad','vertical','vertical','vertical','noSupports','panelPrint','panelPrint',null,null,null,'sidePrint','sidePrint','flat','framePrint'];
+const printAdvice=(b,p=params)=>tr(b.spec&&b.variant?(b.variant==='split'?'gluePair':'layPin'): b.kind===1&&isFlat(p)?'printFlatLid':b.kind===14&&hardwareFor(p).foot.wide?'widePrint':orientation[b.kind]);
+function lidNotes(p){
+ const lines=[tr(isFlat(p)?'flatLid':'classicLid'),isFlat(p)?tr('matchingBase'):''];
+ lines.push(line(measure('sealHeight',dims(sealHeight(p))),measure('sealContact',dims(sealOverlap(p)))),tr('sealCheck'));
+ if(screwSize(p))lines.push(boltSummary(p),tr('boltUse'));
+ if(printsPins(p))lines.push(tr('type_'+p.pinType));
+ if(docked(p)&&printsPins(p)&&p.keepers)lines.push(tr('release'));
+ if(p.dividers)lines.push(measure('flatGap',dims(innerDepth(p)+p.drop)));
+ return lines.filter(Boolean).join('\r\n');
+}
 function report(){
  const p=params,lines=[line('ParaBox',tr('list')),''];
  for(const b of uniqueParts()){
-  lines.push(line(listPart(b.kind),tr(orientation[b.kind])));
+  lines.push(line(entryLabel(b),printAdvice(b)));
   if(b.spec)lines.push('    '+line(measure('shaft','Ø '+fmt(b.spec.diameter)),
    measure('head',dims(b.spec.head,p.capH)),measure('total',dims(b.spec.total)),measure('eye',dims(b.spec.eyeAt))));
  }
+ if(p.dividers)lines.push('',tr(organizerAdvice(p)),$('cellData').textContent);
+ lines.push(lidNotes(p),tr('usableArea')+' · '+bedSize());
+ if(docked(p))lines.push('',dockNotes(p));
  lines.push('',tr('slicer'));
- if(p.mount==='top')lines.push(tr('topNote'),measure('pilot',dims(p.pilot)),tr('washers',dims(p.arm)));
- else if(p.mount!=='none')lines.push(tr('align'),p.pins?tr('two'):line(tr('bolts'),measure('span',dims(p.arm+p.play+p.lug))));
- if(p.pins){
-  lines.push('',tr('pinHelp'),tr('install'));
-  if(p.keepers)lines.push(clipSize(bodies.find(x=>x.kind===8).keeper),tr('clipHow'),tr('clipHelp'),tr('release'));
+ if(!screwSize(p)&&p.mount==='top')lines.push(tr('topNote'),measure('pilot',dims(p.pilot)),tr('washers',dims(p.arm)));
+ else if(!screwSize(p)&&p.mount!=='none')lines.push(tr('align'),p.pins?tr('two'):line(tr('bolts'),measure('span',dims(p.arm+p.play+p.lug))));
+ if(printsPins(p)){
+  if(p.pinType==='round')lines.push('',tr('pinHelp'),tr('install'));
+  else lines.push('',tr(p.pinType==='split'?'gluePair':'layPin'));
+  if(p.keepers)lines.push(clipSize(bodies.find(x=>x.kind===8).keeper),tr('clipHow'),tr('clipHelp'),docked(p)?'':tr('release'));
   else lines.push(measure('wire',dims(p.wire)),tr('metal'));
-  lines.push(tr('weak'),tr('test'));
+  if(p.pinType==='round')lines.push(tr('weak'));
+  lines.push(tr('test'));
   if($('accessWarn').textContent)lines.push(tr('access'));
  }
  lines.push('',tr('share'),modelCredit);
@@ -230,7 +354,7 @@ function report(){
 }
 $('singleKeeper').onclick=()=>{
  const b=parts.find(x=>x.kind===8);if(!b)return;
- save('ParaBox-R-clip-'+params.wire+'mm.stl',stl(b.tris,b.kind,b.printFrame));
+ if(allowPrint([b]))save('ParaBox-R-clip-'+params.wire+'mm.stl',binaryPart(b));else return;
  message(line(tr('started'),measure('copies',quantity(8))));
 };
 $('save').onclick=()=>save(stem()+'.json',config());
@@ -238,31 +362,37 @@ $('load').onchange=async e=>{
  try{
   let p;
   try{p=JSON.parse(await e.target.files[0].text())}catch{throw Error(tr('badConfig'))}
-  if(!p||![1,2,3].includes(p.version)||p.unit!=='mm')throw Error(tr('badConfig'));
-  shown.fill(true);apply(p);if(!$('error').textContent)message(tr('loaded'));
+  if(!p||![1,2,3,4,5,6,7,8,9,10,11,12,13,14].includes(p.version)||p.unit!=='mm')throw Error(tr('badConfig'));
+  if(['modular','adapter'].includes(p.stack)){message(tr('retired'));return}
+  if(validColors(p.colors)){colors=factoryColors.map((c,i)=>p.colors[i]||c);syncColors()}
+  mode=docked(p)?'stacked':p.dividers?'inside':'closed';shown.fill(true);apply(p);if(!$('error').textContent)message(tr(docked(p)&&p.version<12?'newDock':p.version<9&&boxesOn(p)?'binShape':p.cover&&p.dividers?'oldCover':docked(p)&&!stockSize(p)?'snapped':'loaded'));
  }catch(err){message(tr('badFile')+' '+err.message)}finally{e.target.value=''}
 };
 function hint(){
- const cad=$('format').value==='step',whole=$('part').value==='all',k=+$('part').value;
+ const cad=$('format').value==='step',whole=$('part').value==='all',b=parts.find(x=>partID(x)===$('part').value);
  $('hint').textContent=cad?tr(whole?'cadAll':'cadOne'):whole?
-  tr('zip')+'\n'+line(...uniqueParts().map(b=>listPart(b.kind))):
-  line(tr(orientation[k]),measure('copies',quantity(k)));
+  tr('zip')+'\n'+line(...uniqueParts().map(entryLabel)):
+  measure('copies',copiesOf(parts,b));
+ const issues=cad?[]:bedIssues(whole?parts:[b]);
+ $('download').disabled=issues.length>0;
+ $('hint').classList.toggle('bad',issues.length>0);
+ if(issues.length)$('hint').textContent=bedWarning(issues)+'\n'+tr('bedExport');
+ else if(!cad)$('hint').textContent+='\n'+tr('usableArea')+' · '+bedSize()+(whole?'':'\n'+bedLabel(bedItem(b)));
 }
 $('format').onchange=$('part').onchange=hint;
 $('export').onclick=()=>{
- $('summary').textContent=line(measure('inside',dims(params.l,params.w,params.h+params.t)),measure('pieces',bodies.length));
+ $('summary').textContent=line(measure('inside',$('height').textContent),measure('pieces',bodies.length));
  hint();$('dialog').showModal();
 };
 $('close').onclick=()=>$('dialog').close();
 $('download').onclick=()=>{
- const k=$('part').value,whole=k==='all',name=stem()+(whole?'':'_'+names[k]);
- const st=i=>{const b=parts.find(x=>x.kind===+i);return stl(b.tris,b.kind,b.printFrame)};
- if($('format').value==='step')save(name+'.step',stepFile(whole?bodies:[bodies.find(b=>b.kind===+k)],params));
- else if(!whole)save(name+'.stl',st(k));
- else save(name+'.zip',zip([...uniqueParts().map(({kind:i})=>[names[i]+'_x'+quantity(i)+'.stl',st(i)]),['settings.json',config()],['assembly.txt',report()]]));
+ const k=$('part').value,whole=k==='all',b=parts.find(x=>partID(x)===k),name=stem()+(whole?'':'_'+names[b.kind]+(b.variant?'_'+b.variant:''));
+ if($('format').value==='step')save(name+'.step',stepFile(whole?bodies:[b],params));
+ else if(!whole)save(name+'.stl',binaryPart(b));
+ else save(name+'.zip',zip([...uniqueParts().map(b=>[partFile(b,copiesOf(parts,b)),binaryPart(b)]),['settings.json',config()],['assembly.txt',report()]]));
  $('dialog').close();message(tr('started'));
 };
-$('original').onclick=()=>{shown.fill(true);apply(defaults);message(tr('original'))};
+$('original').onclick=()=>{mode='closed';shown.fill(true);apply(defaults);message(tr('original'))};
 $('guideButton').onclick=()=>{
  const dialog=$('guideDialog');
  $('guideContent').innerHTML=guides[language];
@@ -274,7 +404,7 @@ $('guideClose').onclick=()=>$('guideDialog').close();
 const languageKey='parabox.language';
 let preferred='en';
 try{preferred=localStorage.getItem(languageKey)||preferred}catch{}
-translatePage(preferred);
+setupColors();translatePage(preferred);
 $('language').onchange=e=>{
  translatePage(e.target.value);
  try{localStorage.setItem(languageKey,language)}catch{}
@@ -284,6 +414,57 @@ $('language').onchange=e=>{
 };
 // An optional local link can reopen a known box size without changing the
 // saved defaults or overwriting an existing tab's unsaved configuration.
-const opened={...initial},query=new URLSearchParams(location.search);
+function validColors(v){return Array.isArray(v)&&[14,17,19,names.length].includes(v.length)&&v.every(x=>typeof x==='string'&&/^#[0-9a-f]{6}$/i.test(x))}
+window.addEventListener('pagehide',()=>{if(timer)update()});
+const saved=restoreSession();
+if(saved.params&&!saved.params.version){
+ // Older sessions predate the two independent feet per cell.
+ saved.params.version=11;
+ if(saved.lastStock)saved.lastStock.fixings='[]';
+}
+initBed(saved);
+const query=new URLSearchParams(location.search),explicit=fields.some(k=>query.has(k));
+if(validColors(saved.colors)){colors=factoryColors.map((c,i)=>saved.colors[i]||c);syncColors()}
+lastMount=saved.lastMount||'front';
+const launch=query.get('demo')||(!explicit&&!saved.params&&document.documentElement.dataset.start);
+const demo=launch==='stack'?'dock':launch,example=['dividers','stack','bins','dock','250','50','angles','pins','seal'].includes(demo);
+const opened=explicit||example||!saved.params?{...initial}:{...saved.params};
+if(demo==='angles'){
+ const shapes=[[0,0,2,2,'1110'],[2,0,3,2,'111101'],[0,2,3,2,'010111'],[3,2,2,2]];
+ Object.assign(opened,{l:200,w:160,h:40,mount:'none',dividers:true,lidStyle:'flat',lidChosen:true,drop:.3,
+  pattern:'bins',autoPitch:false,binPitch:40,cols:5,rows:4,panelLayout:JSON.stringify(shapes),
+  binLayout:JSON.stringify([...shapes,[1,1,1,1],[3,1,1,1],[0,2,1,1],[2,2,1,1]])});
+}else if(demo==='50')Object.assign(opened,standardCase({...start250(initial),l:spanFor('l',1),w:spanFor('w',1),h:30,lidStyle:'flat',lidChosen:true,drop:.3}));
+else if(demo==='250')Object.assign(opened,start250(initial),{mixed:true});
+else if(example&&!['pins','seal'].includes(demo)){
+ Object.assign(opened,{dividers:true,lidStyle:'flat',drop:.3,plate:2.4,splitX:'1 1.6 1'});
+
+ if(['bins','dock'].includes(demo))Object.assign(opened,{...start250(opened),l:spanFor('l',4),w:spanFor('w',4),mateRows:0,autoPitch:false,mixed:true,pattern:'bins',binLayout:'[[0,0,2,2],[2,0,2,1],[2,1,1,2],[3,1,1,1],[3,2,1,1],[0,2,2,1]]'});
+}
+if(example&&!['pins','seal'].includes(demo))mode=['stack','dock','250','50'].includes(demo)?'stacked':'inside';
 for(const k of fields)if(query.has(k))opened[k]=Number(query.get(k));
-try{apply(opened);if(!parts.length)apply(initial)}catch{apply(initial)}
+$('openUpper').checked=!explicit&&!example&&!!saved.openUpper;
+if(!explicit&&!example&&Number.isFinite(saved.lift)){$('lift').value=saved.lift;$('liftValue').textContent=dims(+$('lift').value)}
+if(!explicit&&!example&&['closed','open','inside','print','explode','stacked'].includes(saved.mode))mode=saved.mode;
+try{
+ apply(opened);if(!parts.length)throw Error();
+ if(example){
+  if(['bins','dock','250','50'].includes(demo))$('gear-'+(demo==='bins'?'division':'stack')).click();
+  if(demo==='seal'){$('gear-size').click();$('sealFit').scrollIntoView({block:'center',inline:'nearest'})}
+  if(demo==='pins'){
+   $('gear-pins').click();$('inspectPin').click();
+   $('gear-pins').scrollIntoView({block:'start'});
+  }
+  if(demo==='angles'){$('gear-division').click();pickMode(true);$('lookInside').click()}
+  if(demo==='50'){$('lift').value=47;$('lift').oninput()}
+  if(['stack','dock'].includes(demo)){$('lift').value=demo==='dock'?64:36;$('lift').oninput()}
+  try{const url=new URL(location.href);url.searchParams.delete('demo');history.replaceState(null,'',url)}catch{}
+ }
+ if(!explicit&&!example&&docked(opened)&&Number.isInteger(saved.baseIndex)&&saved.baseIndex>=0){
+  baseIndex=saved.baseIndex;renderMounts(params);
+  if(saved.mode==='holes'){mode='holes';$('view').value='bottom';refresh();viewer.fit(views.bottom)}
+  remember();
+ }
+ if(!explicit&&!example){freeSize=saved.freeSize||freeSize;lastStock=saved.lastStock||null;remember()}
+ if(!explicit&&!example&&saved.external&&!docked(opened)){basis(true);update()}
+}catch{mode='closed';apply(initial);if(['modular','adapter'].includes(opened.stack))message(tr('retired'))}
