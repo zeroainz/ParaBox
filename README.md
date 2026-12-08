@@ -1,118 +1,145 @@
-# ParaBox
+# [Open the ParaBox 3D configurator →](https://zeroainz.github.io/ParaBox/)
 
-Design a hinged, 3D-printable case in your browser. Set the usable space, choose the latches and handle, then download a CAD assembly or a set of parts ready for your slicer.
+**Design a hinged case around what you carry.** Set the dimensions, shape the compartments and check each part on your print bed. Download ready-oriented STL files or a STEP assembly. Everything runs in your browser, including the 3D model and exports.
 
-![ParaBox with a 200 × 150 mm interior and a 60 mm deep base. The assembled case stands beside an exploded view of the lid, gasket, handle, latches, pins and retainers.](docs/parabox.png)
+[![Open ParaBox. A case with a removable L-shaped tray, a stacking case and a single-cell mini case](docs/gallery/family.jpg)](https://zeroainz.github.io/ParaBox/)
 
-**[Run locally](#run-parabox)** · [User guides](#user-guides) · [Publish on GitHub Pages](#publish-on-github-pages) · [Model credits and license](MODEL-LICENSE.md)
+**Try a design**　[50 mm mini](https://zeroainz.github.io/ParaBox/?demo=50) · [Four cases on one lid](https://zeroainz.github.io/ParaBox/?demo=250) · [Shaped trays](https://zeroainz.github.io/ParaBox/?demo=angles) · [Pins and screws](https://zeroainz.github.io/ParaBox/?demo=pins) · [TPU gasket](https://zeroainz.github.io/ParaBox/?demo=seal)
 
-## Starting design
+**Guides**　[English](docs/guide-en.md) · [Italiano](docs/guide-it.md) · [Русский](docs/guide-ru.md) · [Deutsch](docs/guide-de.md) · [Français](docs/guide-fr.md) · [Español](docs/guide-es.md)
 
-The base has **200 × 150 mm** of nominal internal space and **60 mm** of depth. The lid adds **20 mm**. With the handle extended at 0°, the assembly measures 208.52 × 235.46 × 84.8 mm overall. Parts print separately.
+[What changed](CHANGELOG.md) · [Dimensions and assembly](docs/REFERENCE.md) · [Print examples](examples/) · [Build and publish](docs/DEVELOPMENT.md)
 
-**Finger clearance** adds **18 mm** to the length set by the mounts and arms. With the default handle extended at 0°, the opening is **85 mm** wide. At the centre, the gap from the wall to the inside of the grip is **57.8 mm**.
+## Which case fits your project?
 
-[Dimensioned section](docs/ParaBox-200x150.svg) · [Editable settings](examples/ParaBox-200x150.json) · [STEP assembly](examples/ParaBox-200x150.step) · [Printable STL set](examples/ParaBox-200x150-STL.zip)
-
-## User guides
-
-[English](docs/guide-en.md) · [Italiano](docs/guide-it.md) · [Русский](docs/guide-ru.md) · [Deutsch](docs/guide-de.md) · [Français](docs/guide-fr.md) · [Español](docs/guide-es.md)
-
-Select a language in the app and open the book icon for the complete guide, even offline. Each guide covers dimensions, controls, mounting options, print orientation, fit checks and export.
-
-## Run ParaBox
-
-Open the project's GitHub Pages website, or save [index.html](index.html) using GitHub's **Download raw file** button and open it locally in a modern browser. You can also download the repository ZIP, extract it and double-click `index.html`.
-
-The app runs entirely in the browser. Geometry, settings and exports stay on your device. The standalone HTML contains the model, translations and renderer. It works offline without a build, account, CAD installation or external libraries.
-
-Choose **English**, **Italiano**, **Русский**, **Deutsch**, **Français** or **Español** in the header. English is the initial language. The browser remembers your choice when local storage is available. Save your design as JSON before closing the tab.
-
-## Design your first case
-
-1. Choose **Internal** and enter the length along the latches, the front-to-back width and the two heights. The default cavity is **200 × 150 × 80 mm**, including **60 mm** in the base and 20 mm in the lid. Allow space for rounded corners.
-2. Set front latch and rear hinge counts independently. The shells, mounting points and gasket update together. Invalid dimensions disable export and leave the last valid preview visible.
-3. Pick a folding handle on the front, either side or the lid, or omit it. Adjust its angle, opening, finger clearance, mounts and holes. Zero spacing or axis height selects automatic placement.
-4. Choose printed pins and optional R-clips, or supply your own hardware. Inspect a joint in close-up and print a test pair before making the full set.
-5. Check **Final dimensions**. The external input includes latches and hinges. The overall result also includes the handle at its selected angle and generated hardware.
-6. Choose **Export**. Use **Save settings** to keep a fully editable copy.
-
-**Reset** restores the 200 × 150 mm case with the front handle, two latches, two hinges, eight pins and eight retainers. **Original case without accessories** opens the original 120 × 70 mm design.
-
-To start with a larger case, append `?l=220&w=180&h=80&t=20&n=2&m=2` to the app URL. This sets the two internal spans, base and lid heights, latch count and hinge count. Use JSON to exchange all other settings.
-
-## Navigate the preview
-
-| Action | Mouse | Touch |
+| Start with | What you control | A good first project |
 | --- | --- | --- |
-| Rotate | Drag with the left button | Drag one finger |
-| Pan | Drag with the right button | Move two fingers together |
-| Zoom | Scroll the wheel or use + and − | Pinch or use + and − |
-| Recenter | Double-click or use Fit | Tap Fit |
+| **Free size** | Set the cavity or work from external dimensions. Adjust the wall, floor and roof separately. | A fitted case for a meter, probes and leads |
+| **Stackable** | Choose each outside span independently in 50 mm steps. The lid accepts smaller cases on the same grid. | A large tool case with removable boxes for fittings |
+| **Either family** | Choose a deep or flat lid, leave the base empty, add dividers or lift out whole trays. | A parts sorter with a long bay beside small pockets |
 
-Pressing the wheel does nothing in the viewer. Click a part group to toggle visibility. Shift-click isolates it. Hiding the last visible group restores all groups. On desktop the settings panel scrolls independently.
+### A free-size case with a folding handle
 
-**Closed**, **Open** and **Exploded** illustrate assembly. **Print** lays out all copies in their STL orientations. Red highlights downward-facing overhangs beyond 45°. Check bridges, supports and actual bed limits in the slicer.
-
-## Export formats
-
-| Format | Contents |
+| Ready to carry | Parts separated for assembly |
 | --- | --- |
-| STEP | Individual analytic solids or the closed assembly, with the selected handle angle. CAD feature history is unavailable. |
-| STL | One part in printing orientation, in millimetres. |
-| STL, all parts | ZIP with one STL per distinct shape. The suffix `_x8` means print eight copies. Includes `assembly.txt` in the selected language and `settings.json`. |
-| JSON | Dimensions and options for **Load settings**. Versions 1 through 3 are accepted. |
+| ![Closed case with front handle and two orange latches](docs/gallery/classic.jpg) | ![Lid, clips, TPU ring, shell, pins and folding handle](docs/gallery/assembly.jpg) |
 
-Hiding a part or exploding the view does not change exported geometry. File identifiers stay consistent across languages.
+The starting case has **200 × 150 mm of internal floor space**, a **60 mm** base and another **20 mm** in the lid. The handle has an 85 mm opening and 18 mm of added finger clearance. Move it to a side, put it on a free-size lid or leave it off. Check the overall dimensions with the handle at the angle you intend to use.
 
-## Printing and assembly
+Set the front latches and rear hinges independently. The ribs on the left and right can also differ. Start with even spacing, then move individual positions by percentage to make room for a grip or an attachment.
 
-- Print the base upright, the lid upside down and the flexible gasket flat. Print the latches on their sides and the handle on its broad face.
-- The default model has two hinges, two latches and a front handle. It needs two hinge pins, four latch pins, two handle pins and eight identical retaining clips. The lid-mounted handle uses two separate screws instead of handle pins.
-- Print pins head down. The default diametral clearance is 0.25 mm. Test one pin and one flat R-clip. Check that the slicer preserves the narrow leg. Adjust clearance to suit your printer and material.
-- Point the hinge retainer loops towards the base. On each latch, point the upper loop up and the lower loop down. Check that the retainers stay seated and clear the moving lid. Set a front handle to 0° before releasing the latches.
-- Check pin insertion access, retention and gasket compression on the physical assembly. The preview does not simulate flex, strength or sealing. For demanding loads use suitable metal hardware and test the entire assembly. No load or ingress rating is claimed.
+[Dimensioned drawing](docs/ParaBox-200x150.svg) · [Settings](examples/ParaBox-200x150.json) · [STEP](examples/ParaBox-200x150.step) · [Printable parts](examples/ParaBox-200x150-STL.zip)
 
-## Publish on GitHub Pages
+### Stackable cases from one cell to a full plate
 
-The release already includes the built app. A public repository named `ParaBox` is a convenient starting point.
-
-1. Create an empty public repository on GitHub. Extract the release ZIP and upload **its contents** to the root of the `main` branch. Check that `index.html` sits beside `README.md`, `src/` and `docs/`. Keep the model credit and license.
-2. Open **Settings → Pages → Build and deployment**.
-3. Select **Deploy from a branch**, then **main** and **/ (root)**. Click **Save**.
-4. Once deployment finishes, open **Visit site**. A project repository normally appears at `https://USERNAME.github.io/ParaBox/`. Copy the actual address into the repository's **About → Website** field so visitors can open the app directly.
-
-No custom workflow, server, token in the source, or domain configuration is needed. Future changes go live when the rebuilt `index.html` reaches the publishing branch. See [GitHub's publishing guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
-
-## Development
-
-Use a current Node.js LTS release. The build and geometry checks have no package dependencies.
-
-```sh
-node src/test.cjs
-node src/build.cjs
-node src/build.cjs --check
-```
-
-Edit the sources and commit the regenerated `index.html`. The build validates translation keys and placeholders and embeds the six Markdown guides from `docs/`. Keep each guide in sync with its language dictionary. Use `node src/build.cjs --offline` to also write a local copy named `ParaBox.html`.
-
-| Files | Purpose |
+| [One 50 × 50 mm cell](https://zeroainz.github.io/ParaBox/?demo=50) | [Four 100 × 100 mm cases on a 250 × 250 mm base](https://zeroainz.github.io/ParaBox/?demo=250) |
 | --- | --- |
-| `src/page.html`, `src/app.js`, `src/view.js` | Layout, controls, exports and 3D interaction |
-| `src/locales/*.json`, `src/i18n.js` | Six dictionaries, formatting and language selection |
-| `src/template.js`, `src/model.js` | Original surface data and parametric shell construction |
-| `src/handle.js`, `src/pins.js` | Handle, brackets, pins and retainers |
-| `src/mesh.js`, `src/step.js` | Triangulation, print orientation and CAD export |
+| ![Open single-cell case with one hinge, one latch and a front release tab](docs/gallery/mini.jpg) | ![Four separate hinged cases on the same receiver lid, with the rear case open](docs/gallery/stack.jpg) |
 
-Optional browser regression tests use Playwright. They serve the release at a simulated project URL and open it directly from disk. They check mouse controls, page height, small screens, language persistence, validation and downloads.
+The grid measures the **printed base, including its fixed hinge and latch mounts**. Loose clips, pins, feet and tabs print separately. A handle can increase the footprint. With the default 2.4 mm walls, the 50 mm case has a 41.48 × 27.48 mm cavity. The 250 mm case has 241.48 × 227.48 mm inside.
 
-```sh
-npm install --no-save --no-package-lock playwright
-npx playwright install chromium
-node src/browser-test.cjs
-```
+- Choose length and width from **50 to 500 mm** in 50 mm steps. Choose base depth and classic lid depth independently from **10 to 200 mm** in 10 mm steps. Shallow shells gain material around the mounts.
+- Open **Stack** to inspect the upper lids and the space they need to swing. The striped cases are companions. You can also place a larger case over a row of full-depth supports.
+- Leave room for your fingers and the release travel. Remove the upper cases before opening a lower lid or carrying the cases.
 
-Set `CHROME_PATH` to use an existing Chrome executable. WebGL 2 accelerates the preview where available. A software renderer is included.
+[Mini print set](examples/ParaBox-50.zip) · [250 mm stack print set](examples/ParaBox-250-stack.zip) · [Editable stack](examples/ParaBox-250.json)
+
+## How the slide lock works
+
+| Under an upper case | The joint, separated |
+| --- | --- |
+| ![Four teal feet and an orange spring tab lifted away from the floor to reveal their insert holes](docs/gallery/under.jpg) | ![Small test joint with mounting plate above, two mushroom feet and spring tab in the middle, receiver below](docs/gallery/lock.jpg) |
+
+The **Micro 50** joint uses replaceable mushroom feet under the upper case. The heads slide under the narrow ends of paired sockets in the lower lid. A flexible front tab catches in a recess to stop the return slide.
+
+1. **Print a small joint first.** The 42 × 28 mm sample uses two plates, two feet, one tab and six inserts with matching screws. Try the supplied flat orientation for the tab in a resilient material such as PETG.
+2. **Engage.** Lift the tab, lower the feet into the wide openings, slide **6 mm towards the hinges** and release. Check that the tooth has seated and both heads are captured.
+3. **Remove.** Lift the tab, slide towards the front and lift off. In a multi-row stack, load the back row first and remove the front row first.
+
+[Try the mechanism](https://zeroainz.github.io/ParaBox/?demo=dock) · [M3 test parts](examples/ParaBox-slide-test.zip) · [M4 test parts](examples/ParaBox-slide-test-M4.zip) · [Insert dimensions and screw heads](docs/REFERENCE.md#choose-holes-for-each-base)
+
+### Choose the holes in each base
+
+![Editable mounting map alongside the underside of the selected base](docs/gallery/holes.png)
+
+Select a case in **Stacking**. Fit a part, reserve both holes, keep a single hole or clear the position. The underside view shows the actual drilling. A bench case can have a plain bottom and still accept other cases on its lid. Choose **M3 × 6**, **M4 × 6** or custom insert dimensions for the feet and tab separately. Measure your inserts and screw heads before printing.
+
+## Two lids and an adjustable TPU gasket
+
+![Inside faces at the same scale. The classic lid has a deep cavity and perimeter rib. The flat lid has a smooth inner face](docs/gallery/lids.jpg)
+
+| | Classic, left | Flat, right |
+| --- | --- | --- |
+| Choose it for | Tall tools, cables and objects that rise above the rim | Small parts that could slip over a divider |
+| Inside | Adjustable cavity | Smooth face close to the inserts |
+| Print face | Outside down | Inside down |
+| TPU height | **1.40 mm** by default, adjustable from 1.20 to 1.50 | **2.15 mm** by default, adjustable from 2.05 to 2.30 |
+
+**Changing lid style** also changes the rear pivot and gasket profile. Export the matching base, lid and ring together. **Changing only gasket height** lets you reprint just the ring.
+
+[Adjust the gasket](https://zeroainz.github.io/ParaBox/?demo=seal) under **Dimensions → TPU gasket height**. The app remembers a separate value for each lid. Enter the full height of the loose ring. The orange area below shows how far the lid and the undeformed ring would overlap at closure.
+
+![Cross sections showing the classic bead entering the ring by 0.30 mm and the flat lip standing 0.15 mm above the rim](docs/gallery/seals.svg)
+
+Print the ring flat. Check the final layer in the slicer, since small height changes can round to the same layer count. If the clips need excessive force, try a lower ring. TPU hardness, extrusion and shell flatness affect contact. **No waterproof or load rating has been established.**
+
+## The same floor plan, two ways to build it
+
+| [Lift-out trays](https://zeroainz.github.io/ParaBox/?demo=angles) | [Drop-in dividers](https://zeroainz.github.io/ParaBox/?demo=dividers) |
+| --- | --- |
+| ![The yellow L tray lifts out while neighbouring bins stay seated](docs/gallery/bins.jpg) | ![Raised connected divider walls following the same L, T and U outlines](docs/gallery/grid.jpg) |
+| Carry a selection of screws to the bench. Leave unused cells open. | Use the case floor directly. Set wall thickness and move boundaries to fit your parts. |
+
+Open the [shaped layout](https://zeroainz.github.io/ParaBox/?demo=angles) and switch between **Removable trays** and **Grid** to compare the two builds above. For straight lanes, choose rows or columns and drag a boundary. For a corner, select **Free shape**, paint three cells of a two-by-two square and merge. Extend the selection to make a T, U or stepped outline. Cells must meet along edges and leave no enclosed holes.
+
+![The floor editor beside the matching 3D interior](docs/gallery/planner.png)
+
+### Why a large tray still fits the grid
+
+![The underside of an L tray shows three tapered pads. The same tray on the right has one continuous interior](docs/gallery/pads.jpg)
+
+Every occupied cell leaves a pad underneath. A three-cell tray can therefore replace three small ones on the same floor. The V grooves rise **3.6 mm over 2.4 mm** so the sides meet without a broad horizontal bridge. Print upright on the pads. Automatic spacing uses the available floor area. For trays that move between cases, use the same fixed pitch and check the clearances.
+
+Straight divider plates print flat and slot together. Connected corners print as drop-in frames. With a flat lid, start at **0.30 mm** top clearance. For a 1 mm soft liner, try **1.30 mm** and keep the lining inside the gasket. Test with your smallest parts after printing.
+
+[Shaped tray set](examples/ParaBox-angled-trays.zip) · [Matching divider set](examples/ParaBox-angled-dividers.zip) · [Straight dividers](examples/ParaBox-dividers.zip) · [Try six trays](https://zeroainz.github.io/ParaBox/?demo=bins)
+
+## Printed pivots or metal screws
+
+| Four printed profiles | Removable retainer |
+| --- | --- |
+| ![Round, D, bevelled and split hinge pins laid side by side](docs/gallery/profiles.jpg) | ![Close view of the orange R-clip through the transverse eye at the end of the pin](docs/gallery/keeper.jpg) |
+
+[Inspect a joint in 3D](https://zeroainz.github.io/ParaBox/?demo=pins). The pins above are laid out for comparison. Use the orientation in the STL.
+
+| From top to bottom | On the print bed |
+| --- | --- |
+| Round | Print upright on the head. This is the original profile. |
+| D section | Print lengthwise on the flat side. |
+| 45° bevels | Print lengthwise with sloping sides above the contact face. |
+| Split, shown as two yellow parts | Print two identical halves flat, align the eye and glue them together. |
+
+Use one R-clip per printed pivot, or fit a suitable wire retainer. Check the slot and the thin spring leg in the slicer. Test a single joint for free movement and retention.
+
+Selecting **M3** or **M4** pivots changes the bearing holes and latch geometry. The default through holes are 3.4 and 4.4 mm. Automatic hinge retention uses a nut for M3 and a pilot to tap for M4. Use the exported grip spans to choose screw lengths. The 6 mm screws listed for the stacking feet serve a separate joint.
+
+## From the browser to the printer
+
+![ParaBox running in a browser with the dimensions open and the hinged case in the open position](docs/gallery/configurator.png)
+
+1. **Open a gear** to edit a section. Its checkbox enables the parts. Turn the wheel over a dimension to change it by 0.2 mm, or type a finer value. Save JSON before opening another example.
+2. **Inspect the assembly.** Drag left to orbit, drag right to pan and scroll to zoom. On touch, use one finger to orbit and two to pan or pinch. Click a legend entry to hide it, Shift-click to isolate it or right-click to change its colour.
+3. **Choose the usable bed** below the legend. In Print view, inspect each plate. Stripes outside the bed flag excess material. Solid red highlights steep overhangs. A 250 mm base fills a 250 mm square and leaves no room there for a brim. Check your slicer's excluded areas and Z limit.
+4. **Export.** Download a single STL, a ZIP of distinct printable parts with quantities and assembly notes, or an analytic STEP model for CAD. Save settings as JSON to edit later. The exported assembly keeps its assembled positions even when the preview is exploded.
+
+![The 250 mm base isolated in print orientation on the usable bed](docs/gallery/bed.png)
+
+### Work offline
+
+Download the raw [index.html](index.html) file and open it locally, or extract a repository ZIP and double-click the same file. The model, renderer, translations and six guides are embedded. The book button opens help in your selected language. English is the initial language. The current tab remembers the last valid design. Keep a JSON copy for later sessions.
+
+The illustrations show the generated geometry. Exploded offsets and colours help distinguish parts. Check fit, retention, hinge travel and material behaviour on a physical sample before relying on an assembly.
+
 
 ## Credits and reuse
 

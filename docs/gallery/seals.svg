@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="570" viewBox="0 0 1280 570" role="img" aria-labelledby="title description">
+<title id="title">ParaBox gasket sections at the default heights</title>
+<desc id="description">Both grooves are 2 mm deep. A rib enters the classic ring by 0.30 mm. The flat lid meets a lip that projects 0.15 mm. Orange shows where the unloaded TPU would overlap the closed lid.</desc>
+<defs>
+ <pattern id="contact" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="8" height="8" fill="#ffb252"/><path d="M0 0V8" stroke="#98400c" stroke-width="3"/></pattern>
+ <g id="base"><path d="M0 0H123V200H303V0H426V250H0Z" fill="#21374b"/></g>
+ <style>text{font-family:Arial,Helvetica,sans-serif;fill:#162f41;font-size:23px} .head{font-size:34px;font-weight:700}.dim{font-size:25px;font-weight:700}.note{font-size:21px;fill:#405d70}.lid{fill:#869eb5}.rubber{fill:#0a9487}.line{fill:none;stroke:#173447;stroke-width:2}.guide{stroke:#fff;stroke-width:1.6;stroke-dasharray:6 5}</style>
+</defs>
+<rect width="1280" height="570" fill="#f3f7fa"/>
+<path d="M640 40V478M40 488H1240" stroke="#c1d0da"/>
+<g transform="translate(48 0)">
+ <text y="57" class="head">Classic lid</text><text y="94" class="note">Rectangular ring · 1.20–1.50 mm</text>
+ <g transform="translate(0 198)">
+  <use href="#base"/><path class="lid" d="M0 -66H426V0H288L233 66V90H193V66L138 0H0Z"/>
+  <rect x="123" y="60" width="180" height="140" class="rubber"/>
+  <path d="M188 60H238L233 66V90H193V66Z" fill="url(#contact)"/>
+  <path class="guide" d="M303 60H426M303 200H426"/>
+  <path class="line" d="M426 60H472M426 200H472M462 60V200M456 68L462 60L468 68M456 192L462 200L468 192"/>
+  <text x="477" y="138" class="dim">1.40</text>
+  <text x="213" y="157" text-anchor="middle" style="fill:white;font-weight:bold">TPU</text>
+  <text x="213" y="-25" text-anchor="middle" style="fill:#102838">0.30 mm</text>
+  <path class="line" d="M213 -15V51"/>
+ </g>
+</g>
+<g transform="translate(690 0)">
+ <text y="57" class="head">Flat lid</text><text y="94" class="note">Tapered lip · 2.05–2.30 mm</text>
+ <g transform="translate(0 198)">
+  <use href="#base"/><path class="lid" d="M0 -66H370V0H0Z"/>
+  <path d="M133 200V65L183 -15H243L293 65V200Z" class="rubber"/>
+  <path d="M173.625 0L183 -15H243L252.375 0Z" fill="url(#contact)"/>
+  <path class="guide" d="M254 -15H370M293 200H426"/>
+  <path class="line" d="M370 -15H472M426 200H472M462 -15V200M456 -7L462 -15L468 -7M456 192L462 200L468 192"/>
+  <text x="477" y="101" class="dim">2.15</text>
+  <text x="213" y="127" text-anchor="middle" style="fill:white;font-weight:bold">TPU</text>
+  <text x="213" y="-30" text-anchor="middle" style="fill:#102838">0.15 mm</text>
+ </g>
+</g>
+<rect x="48" y="519" width="26" height="23" fill="url(#contact)"/>
+<text x="88" y="539">Overlap before the TPU deforms</text>
+<text x="1232" y="539" text-anchor="end" class="note">Default free heights in mm · Both grooves are 2 mm deep</text>
+</svg>
